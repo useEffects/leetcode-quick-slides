@@ -17,8 +17,6 @@ export type HighlightedToken = {
 export type HighlightedLine = HighlightedToken[];
 
 export async function highlightCode(code: string): Promise<HighlightedLine[]> {
-  "use cache";
-
   const lines = await codeToTokensWithThemes(code, {
     lang: "python",
     themes: {

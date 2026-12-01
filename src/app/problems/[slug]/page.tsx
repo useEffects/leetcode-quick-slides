@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { SlideDeck } from "@/components/slides/slide-deck";
 import { getContentIndex } from "@/lib/content/loader";
 import { highlightCode } from "@/lib/highlight";
-
-export const instant = false;
+import { absoluteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
   return getContentIndex().problems.map((problem) => ({ slug: problem.slug }));
@@ -21,7 +20,7 @@ export async function generateMetadata({
   return {
     title: `#${problem.number} ${problem.title}`,
     description: problem.question,
-    alternates: { canonical: `/problems/${problem.slug}` },
+    alternates: { canonical: absoluteUrl(`/problems/${problem.slug}/`) },
   };
 }
 

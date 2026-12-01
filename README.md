@@ -2,6 +2,8 @@
 
 Single-screen, visual revision sheets for algorithm patterns and their problem variants. The initial collection covers Cyclic Sort.
 
+Live site: [https://useeffects.github.io/leetcode-quick-slides/](https://useeffects.github.io/leetcode-quick-slides/)
+
 ## Local development
 
 ```bash
@@ -10,6 +12,10 @@ npm run dev
 ```
 
 Open [http://localhost:3000/patterns/cyclic-sort](http://localhost:3000/patterns/cyclic-sort).
+
+Local development stays at the domain root. GitHub Actions builds the same app with the
+`/leetcode-quick-slides` base path and deploys the static `out/` directory to GitHub Pages
+on pushes to `main` or the active release branch.
 
 ## Quality checks
 

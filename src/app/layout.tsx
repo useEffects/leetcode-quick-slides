@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "@fontsource-variable/cascadia-code";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { absoluteUrl, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://leetcode-quick-slides.vercel.app"),
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
     default: "Quick Slides · Algorithm Revision",
     template: "%s · Quick Slides",
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     title: "Quick Slides",
     description: "Reconstruct an algorithm from one crisp visual slide.",
+    url: absoluteUrl("/"),
   },
 };
 
