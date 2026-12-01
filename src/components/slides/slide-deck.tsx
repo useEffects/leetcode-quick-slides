@@ -9,7 +9,7 @@ function CommentedCode({ content }: { content: SlideContent }) {
   const lines = content.template.code.split("\n");
 
   return (
-    <SlidePanel title="Code" eyebrow="comments are the thought process" className="flex flex-col">
+    <SlidePanel title="Code" className="flex flex-col">
       {content.kind === "problem" && content.caveat ? (
         <p className="mb-2 border-l-2 border-border pl-2 text-[0.62rem] leading-snug text-muted-foreground">
           {content.caveat}
@@ -41,7 +41,7 @@ function CommentedCode({ content }: { content: SlideContent }) {
 
 function ComplexityAndTwists({ content }: { content: SlideContent }) {
   return (
-    <SlidePanel title="Complexity + interview twists" eyebrow="state the proof, not only the bound">
+    <SlidePanel title="Complexity + twists">
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="border border-border bg-muted/30 p-2">
           <strong className="font-mono text-base text-foreground">Time {content.complexity.time}</strong>
@@ -77,7 +77,7 @@ function Notes({ content }: { content: SlideContent }) {
   ] as const;
 
   return (
-    <SlidePanel title="Interviewer notes" eyebrow="scan once before speaking">
+    <SlidePanel title="Notes">
       <div className="grid gap-1.5 md:grid-cols-3">
         {approaches.map(([label, approach], index) => (
           <div
@@ -135,8 +135,8 @@ export function SlideDeck({
   content: SlideContent;
 }) {
   return (
-    <main className="slide-screen flex w-full flex-1 flex-col">
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(25rem,1.05fr)_minmax(21rem,0.95fr)]">
+    <main className="slide-screen flex w-full flex-1 flex-col p-1">
+      <div className="grid min-h-0 flex-1 gap-1 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(25rem,1.05fr)_minmax(21rem,0.95fr)]">
         <WalkthroughCard
           title={content.kind === "problem" ? `#${content.number} · ${content.title}` : content.title}
           caption={content.walkthrough.caption}

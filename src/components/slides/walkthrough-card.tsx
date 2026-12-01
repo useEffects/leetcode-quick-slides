@@ -63,7 +63,7 @@ export function WalkthroughCard({
   const progress = useMemo(() => `${index + 1} / ${steps.length}`, [index, steps.length]);
 
   return (
-    <SlidePanel title={title} eyebrow="visual walkthrough" className="flex flex-col">
+    <SlidePanel title={title} className="flex flex-col">
       <p className="text-xs leading-snug text-muted-foreground">{caption}</p>
       <ArrayVisualizer step={step} />
 
