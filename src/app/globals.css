@@ -98,6 +98,15 @@
   }
 }
 
+.shiki-token {
+  color: var(--shiki-light);
+}
+
+.mocha .shiki-token,
+.dark .shiki-token {
+  color: var(--shiki-dark);
+}
+
 @media (min-width: 1024px) and (min-height: 760px) {
   .slide-screen {
     height: 100svh;

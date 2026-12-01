@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SlideDeck } from "@/components/slides/slide-deck";
 import { getContentIndex } from "@/lib/content/loader";
+import { highlightCode } from "@/lib/highlight";
 
 export const instant = false;
 
@@ -34,5 +35,6 @@ export default async function PatternPage({
   const pattern = index.patternBySlug.get(slug);
   if (!pattern) notFound();
 
-  return <SlideDeck content={pattern} />;
+  const highlightedCode = await highlightCode(pattern.template.code);
+  return <SlideDeck content={pattern} highlightedCode={highlightedCode} />;
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SlideDeck } from "@/components/slides/slide-deck";
 import { getContentIndex } from "@/lib/content/loader";
+import { highlightCode } from "@/lib/highlight";
 
 export const instant = false;
 
@@ -34,5 +35,6 @@ export default async function ProblemPage({
   const problem = index.problemBySlug.get(slug);
   if (!problem) notFound();
 
-  return <SlideDeck content={problem} />;
+  const highlightedCode = await highlightCode(problem.template.code);
+  return <SlideDeck content={problem} highlightedCode={highlightedCode} />;
 }

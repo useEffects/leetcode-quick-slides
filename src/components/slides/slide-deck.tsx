@@ -1,12 +1,35 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { SlideContent } from "@/lib/content/schema";
+import type { HighlightedLine, HighlightedToken } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { SlidePanel } from "./slide-panel";
 import { WalkthroughCard } from "./walkthrough-card";
 
-function CommentedCode({ content }: { content: SlideContent }) {
-  const lines = content.template.code.split("\n");
+type TokenStyle = CSSProperties & {
+  "--shiki-light": string;
+  "--shiki-dark": string;
+};
+
+function getTokenStyle(token: HighlightedToken): TokenStyle {
+  const fontStyle = token.dark.fontStyle ?? token.light.fontStyle ?? 0;
+  return {
+    "--shiki-light": token.light.color ?? "var(--foreground)",
+    "--shiki-dark": token.dark.color ?? "var(--foreground)",
+    fontStyle: fontStyle & 1 ? "italic" : undefined,
+    fontWeight: fontStyle & 2 ? 700 : undefined,
+    textDecoration: fontStyle & 4 ? "underline" : undefined,
+  };
+}
+
+function CommentedCode({
+  content,
+  highlightedCode,
+}: {
+  content: SlideContent;
+  highlightedCode: HighlightedLine[];
+}) {
 
   return (
     <SlidePanel title="Code" className="flex flex-col">
@@ -16,24 +39,22 @@ function CommentedCode({ content }: { content: SlideContent }) {
         </p>
       ) : null}
       <ol className="min-h-0 flex-1 overflow-auto bg-muted/40 py-2 font-mono text-[0.6rem] leading-[1.42]">
-        {lines.map((line, index) => {
-          const comment = line.trim().startsWith("#");
-          return (
-            <li key={`${index}-${line}`} className="grid grid-cols-[1.8rem_1fr] px-2">
+        {highlightedCode.map((line, index) => (
+            <li key={index} className="grid grid-cols-[1.8rem_1fr] px-2">
               <span className="select-none text-right text-muted-foreground">{index + 1}</span>
-              <code
-                className={cn(
-                  "pl-2 text-foreground",
-                  comment
-                    ? "whitespace-pre-wrap font-semibold"
-                    : "whitespace-pre text-muted-foreground",
-                )}
-              >
-                {line || " "}
+              <code className="min-w-0 whitespace-pre pl-2">
+                {line.length === 0 ? "\u00a0" : line.map((token, tokenIndex) => (
+                  <span
+                    key={`${tokenIndex}-${token.content}`}
+                    className="shiki-token"
+                    style={getTokenStyle(token)}
+                  >
+                    {token.content}
+                  </span>
+                ))}
               </code>
             </li>
-          );
-        })}
+          ))}
       </ol>
     </SlidePanel>
   );
@@ -131,8 +152,10 @@ function Notes({ content }: { content: SlideContent }) {
 
 export function SlideDeck({
   content,
+  highlightedCode,
 }: {
   content: SlideContent;
+  highlightedCode: HighlightedLine[];
 }) {
   return (
     <main className="slide-screen flex w-full flex-1 flex-col p-1">
@@ -142,7 +165,7 @@ export function SlideDeck({
           caption={content.walkthrough.caption}
           steps={content.walkthrough.steps}
         />
-        <CommentedCode content={content} />
+        <CommentedCode content={content} highlightedCode={highlightedCode} />
         <Notes content={content} />
         <ComplexityAndTwists content={content} />
       </div>
