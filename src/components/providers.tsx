@@ -6,9 +6,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="system"
-      enableSystem
-      storageKey="quick-slides-theme-v2"
+      defaultTheme="mocha"
+      enableSystem={false}
+      themes={["mocha", "latte"]}
+      storageKey="quick-slides-theme-v3"
       disableTransitionOnChange
     >
       {children}
