@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Values 0..n-1 belong at the index with the same value.\n            correct_index = nums[i]\n\n            # Value n is valid input but has no physical index.\n            if nums[i] < n and nums[i] != nums[correct_index]:\n                nums[correct_index], nums[i] = nums[i], nums[correct_index]\n\n                # Re-check i because a new value was swapped into this slot.\n            else:\n                i += 1\n\n        # The first broken index/value match is the missing number.\n        for i in range(n):\n            if nums[i] != i:\n                return i\n\n        # Every index matched, so the homeless value n is missing.\n        return n",
+    "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Offset 0 is implicit: correct_index = nums[i] - 0.\n            correct_index = nums[i]\n\n            # n is valid input, but correct_index == n is outside nums.\n            if nums[i] < n and nums[i] != nums[correct_index]:\n                nums[correct_index], nums[i] = nums[i], nums[correct_index]\n\n                # Re-check i because a new value was swapped into this slot.\n            else:\n                i += 1\n\n        # The first broken index/value match is the missing number.\n        for i in range(n):\n            if nums[i] != i:\n                return i\n\n        # Every index matched, so the homeless value n is missing.\n        return n",
     "rules": [
       "Only nums[i] < n has a physical correct_index.",
       "The mismatch index is the missing value.",
@@ -124,6 +124,7 @@
     },
     "hints": [
       "There are n slots but n+1 possible values.",
+      "Offset 0 is implicit because values 0..n-1 map directly to equal indices.",
       "Every value except n has an index with the same number.",
       "A fully matched array means the only homeless value, n, is missing."
     ],

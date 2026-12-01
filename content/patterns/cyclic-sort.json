@@ -35,7 +35,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def cyclic_sort(nums):\n    i = 0\n    n = len(nums)\n\n    while i < n:\n        # For values 1..n, nums[i] belongs at nums[i] - 1.\n        correct_index = nums[i] - 1\n\n        if (\n            # Ignore nums[i] without a valid correct_index.\n            0 <= correct_index < n\n            # Equality means correct_index is filled or blocked by a duplicate.\n            and nums[i] != nums[correct_index]\n        ):\n            nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            # Do not advance: the new nums[i] is still unprocessed.\n        else:\n            # nums[i] is placed, duplicated, or irrelevant.\n            i += 1\n\n    return nums",
+    "code": "def cyclic_sort(nums, offset):\n    i = 0\n    n = len(nums)\n\n    while i < n:\n        # correct_index = value - offset:\n        # offset 0 maps 0..n-1 -> 0..n-1; offset 1 maps 1..n -> 0..n-1.\n        correct_index = nums[i] - offset\n\n        if (\n            # Ignore nums[i] without a valid correct_index.\n            0 <= correct_index < n\n            # Equality means correct_index is filled or blocked by a duplicate.\n            and nums[i] != nums[correct_index]\n        ):\n            nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            # Do not advance: the new nums[i] is still unprocessed.\n        else:\n            # nums[i] is placed, duplicated, or irrelevant.\n            i += 1\n\n    return nums",
     "rules": [
       "Do not increment i after a swap.",
       "Range-check correct_index before reading nums[correct_index].",
@@ -120,6 +120,7 @@
     },
     "hints": [
       "Values come from a compact 0..n or 1..n range.",
+      "Use offset 0 for 0-based values and offset 1 for 1-based values.",
       "Each nums[i] naturally computes one correct_index.",
       "The prompt rewards constant auxiliary space and permits mutation.",
       "After normalization, the answer is visible as an index/value mismatch."

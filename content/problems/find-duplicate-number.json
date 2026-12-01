@@ -32,7 +32,7 @@
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # nums[i] belongs at correct_index = nums[i] - 1.\n            correct_index = nums[i] - 1\n\n            if (\n                0 <= correct_index < n\n                # Equality at nums[correct_index] is the duplicate collision.\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Re-check i after every successful placement.\n            else:\n                i += 1\n\n        # num at the only broken index i is duplicated.\n        for i, num in enumerate(nums):\n            if num != i + 1:\n                return num",
+    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Offset 1 maps values 1..n to indices 0..n-1.\n            correct_index = nums[i] - 1\n\n            if (\n                0 <= correct_index < n\n                # Equality at nums[correct_index] is the duplicate collision.\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Re-check i after every successful placement.\n            else:\n                i += 1\n\n        # num at the only broken index i is duplicated.\n        for i, num in enumerate(nums):\n            if num != i + 1:\n                return num",
     "rules": [
       "Check the no-mutation constraint before choosing this method.",
       "A nums[i] == nums[correct_index] collision stops swapping.",
@@ -114,6 +114,7 @@
     },
     "hints": [
       "n+1 entries are squeezed into n possible values.",
+      "Offset 1 is the -1 used to compute correct_index from nums[i].",
       "A duplicate makes nums[i] == nums[correct_index] at different indices.",
       "The no-mutation constraint decides between cyclic placement and Floyd."
     ],

@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def findErrorNums(self, nums: List[int]) -> List[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # nums[i] belongs at correct_index = nums[i] - 1.\n            correct_index = nums[i] - 1\n\n            # Equality means nums[i] is placed or blocked by its duplicate.\n            if nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Keep i fixed for the new nums[i].\n            else:\n                i += 1\n\n        # nums[i] is duplicate; expected i + 1 is missing.\n        for i in range(n):\n            if nums[i] != i + 1:\n                return [nums[i], i + 1]",
+    "code": "class Solution:\n    def findErrorNums(self, nums: List[int]) -> List[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Offset 1 maps values 1..n to indices 0..n-1.\n            correct_index = nums[i] - 1\n\n            # Equality means nums[i] is placed or blocked by its duplicate.\n            if nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Keep i fixed for the new nums[i].\n            else:\n                i += 1\n\n        # nums[i] is duplicate; expected i + 1 is missing.\n        for i in range(n):\n            if nums[i] != i + 1:\n                return [nums[i], i + 1]",
     "rules": [
       "Return [duplicate, missing] in that order.",
       "Duplicate nums[i] occupies the index expected to contain i + 1.",
@@ -103,6 +103,7 @@
     },
     "hints": [
       "Each expected i + 1 has exactly one index i.",
+      "Offset 1 is the -1 in correct_index = nums[i] - 1.",
       "Duplicate nums[i] occupies the missing i + 1 index.",
       "The final mismatch reveals both actual and expected values."
     ],

@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def firstMissingPositive(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Only nums[i] in 1..n can affect the answer.\n            correct_index = nums[i] - 1\n\n            if (\n                # This guard ignores zero, negatives, and nums[i] > n.\n                0 <= correct_index < n\n                # Avoid swapping when nums[correct_index] already equals nums[i].\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Stay at i until the new nums[i] is resolved.\n            else:\n                i += 1\n\n        # enumerate(nums) checks expected positives j + 1 in order.\n        for j, num in enumerate(nums):\n            if num != j + 1:\n                return j + 1\n\n        # Every num matches j + 1, so the answer is n + 1.\n        return n + 1",
+    "code": "class Solution:\n    def firstMissingPositive(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # After filtering to values 1..n, offset 1 maps them to 0..n-1.\n            correct_index = nums[i] - 1\n\n            if (\n                # This guard ignores zero, negatives, and nums[i] > n.\n                0 <= correct_index < n\n                # Avoid swapping when nums[correct_index] already equals nums[i].\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Stay at i until the new nums[i] is resolved.\n            else:\n                i += 1\n\n        # enumerate(nums) checks expected positives j + 1 in order.\n        for j, num in enumerate(nums):\n            if num != j + 1:\n                return j + 1\n\n        # Every num matches j + 1, so the answer is n + 1.\n        return n + 1",
     "rules": [
       "Range-check correct_index before reading nums[correct_index].",
       "Ignore every value outside 1..n.",
@@ -125,6 +125,7 @@
     },
     "hints": [
       "With n elements, the answer must lie in 1..n+1.",
+      "After the range guard, offset 1 is the -1 in correct_index.",
       "Values outside 1..n cannot affect which of those first n candidates is missing.",
       "Each useful value can use its own index as a presence marker."
     ],
