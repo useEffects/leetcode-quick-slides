@@ -1,0 +1,60 @@
+{
+  "kind": "pattern",
+  "slug": "replace-pattern",
+  "title": "Pattern title",
+  "summary": "One-line catalog summary.",
+  "topics": ["arrays"],
+  "problemSlugs": ["replace-problem"],
+  "question": "The recognition question this pattern answers.",
+  "target": ["Transform step one.", "Transform step two."],
+  "signals": ["Recognition signal one.", "Recognition signal two."],
+  "invariant": {
+    "statement": "Invariant in one sentence.",
+    "formula": "\\text{state}_{i}=\\text{goal}_{i}",
+    "mapping": [
+      { "label": "input", "value": "state" },
+      { "label": "output", "value": "goal" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def apply_pattern(values):\n    # Explain the state transition.\n    # Explain the progress measure.\n    return values",
+    "rules": ["Rule one.", "Rule two."]
+  },
+  "walkthrough": {
+    "caption": "What this minimal example proves.",
+    "steps": [
+      {
+        "id": "start",
+        "label": "Start",
+        "description": "Initial state.",
+        "array": [2, 1],
+        "activeIndices": [0],
+        "placedIndices": [],
+        "pointers": { "i": 0 }
+      },
+      {
+        "id": "done",
+        "label": "Done",
+        "description": "Final state.",
+        "array": [1, 2],
+        "activeIndices": [],
+        "placedIndices": [0, 1],
+        "pointers": { "i": 1 },
+        "swap": [0, 1]
+      }
+    ]
+  },
+  "apply": ["Application step one.", "Application step two."],
+  "finalScan": ["Describe how the normalized state yields an answer."],
+  "pitfalls": ["Pitfall one.", "Pitfall two."],
+  "interviewQuestions": [
+    { "question": "Why is this complexity bound valid?", "answer": "Give the amortized proof." },
+    { "question": "What invariant guarantees correctness?", "answer": "Answer in one sentence." }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "Explain the amortized bound."
+  }
+}

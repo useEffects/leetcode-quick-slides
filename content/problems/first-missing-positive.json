@@ -1,0 +1,129 @@
+{
+  "kind": "problem",
+  "slug": "first-missing-positive",
+  "title": "First Missing Positive",
+  "number": 41,
+  "patternSlug": "cyclic-sort",
+  "difficulty": "Hard",
+  "status": "advanced",
+  "topics": ["arrays", "range-filtering", "first-gap"],
+  "question": "In an arbitrary integer array, what is the smallest positive value that does not occur?",
+  "target": [
+    "Only values 1..n can affect the first missing positive.",
+    "Map each useful value v to index v-1.",
+    "Ignore negatives, zero, values above n, and settled duplicates.",
+    "The first mismatch i answers i+1; if none, answer n+1."
+  ],
+  "signals": [
+    "Arbitrary integers, including negatives",
+    "Need the smallest missing positive",
+    "Linear time and constant extra space",
+    "Useful answer range is bounded by n+1"
+  ],
+  "invariant": {
+    "statement": "After placement, every present value in 1..n occupies its canonical index unless an equal duplicate already does.",
+    "formula": "1\\le v\\le n\\Rightarrow\\text{home}(v)=v-1",
+    "mapping": [
+      { "label": "useful", "value": "1 ≤ v ≤ n" },
+      { "label": "ignored", "value": "v ≤ 0 or v > n" },
+      { "label": "answer", "value": "first i with nums[i] ≠ i+1" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def first_missing_positive(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - 1\n\n        # Only 1..n can affect the answer.\n        useful = 1 <= v <= len(nums)\n        if useful and v != nums[home]:\n            # Place v; re-check the incoming value.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Ignore noise, settled values, duplicates.\n            i += 1\n\n    # First broken home is the smallest gap.\n    for i, v in enumerate(nums):\n        if v != i + 1:\n            return i + 1\n\n    return len(nums) + 1",
+    "rules": [
+      "Range-check before reading nums[home].",
+      "Ignore every value outside 1..n.",
+      "All matched means n+1 is the first missing positive."
+    ]
+  },
+  "walkthrough": {
+    "caption": "Filter and place [3,4,-1,1]; index 1 becomes the first gap.",
+    "steps": [
+      {
+        "id": "place-three",
+        "label": "3 → index 2",
+        "description": "3 is useful, so swap it into its home.",
+        "array": [3, 4, -1, 1],
+        "activeIndices": [0, 2],
+        "placedIndices": [],
+        "pointers": { "i": 0, "home": 2 },
+        "swap": [0, 2]
+      },
+      {
+        "id": "ignore-negative",
+        "label": "Ignore -1",
+        "description": "The incoming -1 is outside the useful range.",
+        "array": [-1, 4, 3, 1],
+        "activeIndices": [0],
+        "placedIndices": [2],
+        "pointers": { "i": 0 }
+      },
+      {
+        "id": "place-four",
+        "label": "4 → index 3",
+        "description": "At index 1, place 4 at the final index.",
+        "array": [-1, 4, 3, 1],
+        "activeIndices": [1, 3],
+        "placedIndices": [2],
+        "pointers": { "i": 1, "home": 3 },
+        "swap": [1, 3]
+      },
+      {
+        "id": "place-one",
+        "label": "1 → index 0",
+        "description": "Keep index 1 active and place the incoming 1.",
+        "array": [-1, 1, 3, 4],
+        "activeIndices": [0, 1],
+        "placedIndices": [2, 3],
+        "pointers": { "i": 1, "home": 0 },
+        "swap": [1, 0]
+      },
+      {
+        "id": "first-gap",
+        "label": "Expected 2",
+        "description": "Index 1 does not contain 2, so 2 is the first missing positive.",
+        "array": [1, -1, 3, 4],
+        "activeIndices": [1],
+        "placedIndices": [0, 2, 3],
+        "pointers": { "scan": 1 },
+        "note": "Answer = 2"
+      }
+    ]
+  },
+  "apply": [
+    "Prove the answer lies in 1..n+1.",
+    "Place only values inside 1..n.",
+    "Return the first broken canonical home."
+  ],
+  "finalScan": [
+    "First nums[i] != i+1 returns i+1.",
+    "If all n homes match, return n+1."
+  ],
+  "pitfalls": [
+    "Using a negative or oversized value as an index.",
+    "Treating zero as a useful candidate.",
+    "Forgetting the n+1 fallback.",
+    "Incrementing immediately after a valid swap."
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why may we ignore values outside 1..n?",
+      "answer": "Among n slots, if every value 1..n exists the answer is n+1; otherwise the answer is one of those n values."
+    },
+    {
+      "question": "Why does repeated placement stay O(n)?",
+      "answer": "Each successful swap fills one useful value's final home. There are at most n homes; noise only causes one advance."
+    },
+    {
+      "question": "Why return the first mismatch?",
+      "answer": "Scanning homes in increasing order checks positive candidates 1,2,3…; the first broken home is therefore the smallest missing one."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "Each useful value can fill a home once, giving at most n successful swaps; ignored values cause advances, then one final linear scan."
+  }
+}

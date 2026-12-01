@@ -1,0 +1,90 @@
+import { z } from "zod";
+
+const slugSchema = z
+  .string()
+  .min(1)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a kebab-case slug");
+
+const walkthroughStepSchema = z.object({
+  id: slugSchema,
+  label: z.string().min(1),
+  description: z.string().min(1),
+  array: z.array(z.number().int()).min(1),
+  activeIndices: z.array(z.number().int().nonnegative()).default([]),
+  placedIndices: z.array(z.number().int().nonnegative()).default([]),
+  pointers: z.record(z.string().min(1), z.number().int()).default({}),
+  swap: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).optional(),
+  note: z.string().min(1).optional(),
+});
+
+const slideSchema = z.object({
+  question: z.string().min(1),
+  target: z.array(z.string().min(1)).min(2),
+  signals: z.array(z.string().min(1)).min(2),
+  invariant: z.object({
+    statement: z.string().min(1),
+    formula: z.string().min(1),
+    mapping: z.array(
+      z.object({
+        label: z.string().min(1),
+        value: z.string().min(1),
+      }),
+    ).min(2),
+  }),
+  template: z.object({
+    language: z.literal("python"),
+    code: z.string().min(20),
+    rules: z.array(z.string().min(1)).min(2),
+  }),
+  walkthrough: z.object({
+    caption: z.string().min(1),
+    steps: z.array(walkthroughStepSchema).min(2),
+  }),
+  apply: z.array(z.string().min(1)).min(2),
+  finalScan: z.array(z.string().min(1)).min(1),
+  pitfalls: z.array(z.string().min(1)).min(2),
+  interviewQuestions: z.array(
+    z.object({
+      question: z.string().min(1),
+      answer: z.string().min(1),
+    }),
+  ).min(2),
+  complexity: z.object({
+    time: z.string().min(1),
+    space: z.string().min(1),
+    why: z.string().min(1),
+  }),
+});
+
+export const patternSchema = slideSchema.extend({
+  kind: z.literal("pattern"),
+  slug: slugSchema,
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  topics: z.array(z.string().min(1)).min(1),
+  problemSlugs: z.array(slugSchema).min(1),
+});
+
+export const problemSchema = slideSchema.extend({
+  kind: z.literal("problem"),
+  slug: slugSchema,
+  title: z.string().min(1),
+  number: z.number().int().positive(),
+  patternSlug: slugSchema,
+  difficulty: z.enum(["Easy", "Medium", "Hard"]),
+  status: z.enum(["core", "variant", "advanced"]),
+  topics: z.array(z.string().min(1)).min(1),
+  caveat: z.string().min(1).optional(),
+});
+
+export type PatternContent = z.infer<typeof patternSchema>;
+export type ProblemContent = z.infer<typeof problemSchema>;
+export type SlideContent = PatternContent | ProblemContent;
+export type WalkthroughStep = z.infer<typeof walkthroughStepSchema>;
+
+export type ContentIndex = {
+  patterns: PatternContent[];
+  problems: ProblemContent[];
+  patternBySlug: Map<string, PatternContent>;
+  problemBySlug: Map<string, ProblemContent>;
+};

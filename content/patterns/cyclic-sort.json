@@ -1,0 +1,124 @@
+{
+  "kind": "pattern",
+  "slug": "cyclic-sort",
+  "title": "Cyclic Placement",
+  "summary": "Put every in-range value into the index that represents it, then read the answer from what still does not fit.",
+  "topics": ["arrays", "in-place", "index-mapping"],
+  "problemSlugs": [
+    "missing-number",
+    "find-all-numbers-disappeared",
+    "find-duplicate-number",
+    "set-mismatch",
+    "first-missing-positive"
+  ],
+  "question": "Values come from a compact integer range. Can the array itself become the lookup table?",
+  "target": [
+    "Define the home index for each valid value.",
+    "Swap a valid value toward its home until the current index is settled.",
+    "Advance only when placed, duplicated, or outside the useful range.",
+    "Scan the normalized array for the first broken index/value relationship."
+  ],
+  "signals": [
+    "Unsorted integers from 0..n or 1..n",
+    "Missing, duplicate, corrupt, or first-positive query",
+    "O(1) auxiliary space is desirable",
+    "Mutation is allowed or an explicit copy is acceptable"
+  ],
+  "invariant": {
+    "statement": "After index i is settled, nums[i] is at home, a duplicate of its home value, or irrelevant to the mapping.",
+    "formula": "\\text{home}(v)=v-\\text{offset}",
+    "mapping": [
+      { "label": "range 0..n", "value": "offset = 0" },
+      { "label": "range 1..n", "value": "offset = 1" },
+      { "label": "place", "value": "nums[home(v)] = v" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def cyclic_place(nums, offset):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - offset\n\n        # Guard before nums[home].\n        valid = 0 <= home < len(nums)\n\n        if valid and v != nums[home]:\n            # Swap; keep i for the incoming value.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Settled / duplicate / irrelevant.\n            i += 1\n\n    return nums",
+    "rules": [
+      "Do not increment i after a swap.",
+      "Guard the home index before reading it.",
+      "Duplicate-at-home is a settled state."
+    ]
+  },
+  "walkthrough": {
+    "caption": "Normalize [3,1,5,4,2] using home(v)=v-1.",
+    "steps": [
+      {
+        "id": "send-three-home",
+        "label": "3 → index 2",
+        "description": "Index 0 holds 3; swap it with index 2.",
+        "array": [3, 1, 5, 4, 2],
+        "activeIndices": [0, 2],
+        "placedIndices": [3],
+        "pointers": { "i": 0, "home": 2 },
+        "swap": [0, 2]
+      },
+      {
+        "id": "send-five-home",
+        "label": "5 → index 4",
+        "description": "The incoming 5 still does not belong at index 0.",
+        "array": [5, 1, 3, 4, 2],
+        "activeIndices": [0, 4],
+        "placedIndices": [2, 3],
+        "pointers": { "i": 0, "home": 4 },
+        "swap": [0, 4]
+      },
+      {
+        "id": "send-two-home",
+        "label": "2 → index 1",
+        "description": "Keep i fixed and place the incoming 2.",
+        "array": [2, 1, 3, 4, 5],
+        "activeIndices": [0, 1],
+        "placedIndices": [2, 3, 4],
+        "pointers": { "i": 0, "home": 1 },
+        "swap": [0, 1]
+      },
+      {
+        "id": "normalized",
+        "label": "All homes match",
+        "description": "Every index now encodes its expected value.",
+        "array": [1, 2, 3, 4, 5],
+        "activeIndices": [],
+        "placedIndices": [0, 1, 2, 3, 4],
+        "pointers": { "i": 4 },
+        "note": "The final scan has no mismatch."
+      }
+    ]
+  },
+  "apply": [
+    "Choose offset from the promised range.",
+    "Decide which values are valid homes.",
+    "Use the same placement loop; customize only the final scan."
+  ],
+  "finalScan": [
+    "At index i, compare nums[i] with i + offset.",
+    "A mismatch exposes the missing value, duplicate, or first free positive."
+  ],
+  "pitfalls": [
+    "Incrementing after a swap skips the incoming value.",
+    "Swapping equal duplicates loops forever.",
+    "Using a value as an index before checking its range.",
+    "Applying the pattern when mutation is forbidden."
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why is this O(n) if one index can trigger many swaps?",
+      "answer": "Charge each successful swap to the value it permanently places at home. At most n values can be placed, and i advances at most n times: at most 2n useful actions."
+    },
+    {
+      "question": "Why do we keep i fixed after a swap?",
+      "answer": "The incoming value at i has not been classified yet; advancing could skip another required placement."
+    },
+    {
+      "question": "How do duplicates avoid an infinite loop?",
+      "answer": "If nums[i] already equals nums[home], the state cannot improve, so treat that collision as settled and advance."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "The loop may revisit i, but every successful swap permanently fills a home. There are at most n such placements plus n index advances and one n-step scan, so the total is O(n)."
+  }
+}

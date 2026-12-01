@@ -1,0 +1,61 @@
+{
+  "kind": "problem",
+  "slug": "replace-me",
+  "title": "Problem title",
+  "number": 1,
+  "patternSlug": "cyclic-sort",
+  "difficulty": "Easy",
+  "status": "variant",
+  "topics": ["arrays"],
+  "question": "Concise original restatement.",
+  "target": ["Transform step one.", "Transform step two."],
+  "signals": ["Recognition signal one.", "Recognition signal two."],
+  "invariant": {
+    "statement": "Invariant in one sentence.",
+    "formula": "\\text{home}(v)=v-1",
+    "mapping": [
+      { "label": "input", "value": "meaning" },
+      { "label": "output", "value": "meaning" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def solve(nums):\n    # Explain the value-to-index mapping.\n    # Explain why i advances or stays fixed.\n    return nums",
+    "rules": ["Rule one.", "Rule two."]
+  },
+  "walkthrough": {
+    "caption": "What this example proves.",
+    "steps": [
+      {
+        "id": "start",
+        "label": "Start",
+        "description": "Initial state.",
+        "array": [1, 2],
+        "activeIndices": [0],
+        "placedIndices": [],
+        "pointers": { "i": 0 }
+      },
+      {
+        "id": "done",
+        "label": "Done",
+        "description": "Final state.",
+        "array": [1, 2],
+        "activeIndices": [],
+        "placedIndices": [0, 1],
+        "pointers": { "i": 1 }
+      }
+    ]
+  },
+  "apply": ["Application step one.", "Application step two."],
+  "finalScan": ["Describe the result derivation."],
+  "pitfalls": ["Pitfall one.", "Pitfall two."],
+  "interviewQuestions": [
+    { "question": "Why is this complexity bound valid?", "answer": "Give the amortized proof." },
+    { "question": "What invariant makes the scan correct?", "answer": "Answer in one sentence." }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "Explain the bound."
+  }
+}

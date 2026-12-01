@@ -1,0 +1,134 @@
+{
+  "kind": "problem",
+  "slug": "find-all-numbers-disappeared",
+  "title": "Find All Disappeared Numbers",
+  "number": 448,
+  "patternSlug": "cyclic-sort",
+  "difficulty": "Easy",
+  "status": "core",
+  "topics": ["arrays", "1-to-n", "multiple-missing"],
+  "question": "Values lie in 1..n, but repeats hide several values. Which values never appear?",
+  "target": [
+    "Map value v to index v-1.",
+    "Place each value unless the same value already occupies its home.",
+    "After placement, scan every index.",
+    "Each mismatch at i means i+1 disappeared."
+  ],
+  "signals": [
+    "Length n and values in 1..n",
+    "Duplicates are allowed",
+    "Need every missing value",
+    "Output storage does not count as auxiliary space"
+  ],
+  "invariant": {
+    "statement": "A settled value is either at index v-1 or blocked by an equal duplicate already there.",
+    "formula": "\\text{home}(v)=v-1",
+    "mapping": [
+      { "label": "index i", "value": "expects i + 1" },
+      { "label": "duplicate", "value": "same value at home" },
+      { "label": "mismatch", "value": "missing i + 1" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def disappeared(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - 1\n\n        if v != nums[home]:\n            # Fill v's home; re-check i.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Correct or duplicate-at-home.\n            i += 1\n\n    # Broken home i means i + 1 is absent.\n    return [i + 1 for i, v in enumerate(nums) if v != i + 1]",
+    "rules": [
+      "Equal-at-home means duplicate, so advance.",
+      "Collect every mismatch, not just the first.",
+      "Translate index i back to value i+1."
+    ]
+  },
+  "walkthrough": {
+    "caption": "Duplicates in [4,3,2,7,8,2,3,1] leave homes 5 and 6 empty.",
+    "steps": [
+      {
+        "id": "place-four",
+        "label": "4 → index 3",
+        "description": "Start the placement chain from index 0.",
+        "array": [4, 3, 2, 7, 8, 2, 3, 1],
+        "activeIndices": [0, 3],
+        "placedIndices": [],
+        "pointers": { "i": 0, "home": 3 },
+        "swap": [0, 3]
+      },
+      {
+        "id": "place-seven",
+        "label": "7 → index 6",
+        "description": "Keep index 0 active after the swap.",
+        "array": [7, 3, 2, 4, 8, 2, 3, 1],
+        "activeIndices": [0, 6],
+        "placedIndices": [3],
+        "pointers": { "i": 0, "home": 6 },
+        "swap": [0, 6]
+      },
+      {
+        "id": "place-three",
+        "label": "3 → index 2",
+        "description": "The chain continues with the incoming 3.",
+        "array": [3, 3, 2, 4, 8, 2, 7, 1],
+        "activeIndices": [0, 2],
+        "placedIndices": [3, 6],
+        "pointers": { "i": 0, "home": 2 },
+        "swap": [0, 2]
+      },
+      {
+        "id": "duplicate-three",
+        "label": "Duplicate blocks",
+        "description": "After placing 2, the incoming 3 sees another 3 at home.",
+        "array": [3, 2, 3, 4, 8, 2, 7, 1],
+        "activeIndices": [0, 2],
+        "placedIndices": [1, 2, 3, 6],
+        "pointers": { "i": 0, "home": 2 },
+        "note": "Advance; swapping equal values would loop."
+      },
+      {
+        "id": "place-eight",
+        "label": "8 → index 7",
+        "description": "Later, index 4 sends 8 to its home.",
+        "array": [3, 2, 3, 4, 8, 2, 7, 1],
+        "activeIndices": [4, 7],
+        "placedIndices": [1, 2, 3, 6],
+        "pointers": { "i": 4, "home": 7 },
+        "swap": [4, 7]
+      },
+      {
+        "id": "scan-gaps",
+        "label": "Homes 5 & 6 empty",
+        "description": "Indices 4 and 5 do not contain 5 and 6.",
+        "array": [1, 2, 3, 4, 3, 2, 7, 8],
+        "activeIndices": [4, 5],
+        "placedIndices": [0, 1, 2, 3, 6, 7],
+        "pointers": { "scan": 4 },
+        "note": "Answer = [5, 6]"
+      }
+    ]
+  },
+  "apply": [
+    "Use 1-based value to 0-based index mapping.",
+    "Let duplicate-at-home terminate a chain.",
+    "Collect all broken homes."
+  ],
+  "finalScan": [
+    "For each i where nums[i] != i+1, append i+1."
+  ],
+  "pitfalls": [
+    "Swapping when nums[i] == nums[home] never changes state.",
+    "Appending nums[i] instead of the expected value i+1.",
+    "Stopping at the first mismatch."
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why can repeated swapping not become O(n²)?",
+      "answer": "A successful swap fills a previously unfilled home. Only n homes exist; duplicate collisions stop without swapping."
+    },
+    {
+      "question": "Why does mismatch i mean i+1 is missing?",
+      "answer": "After normalization, any present i+1 must occupy index i. If another value remains there, i+1 never existed."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1) auxiliary",
+    "why": "At most n homes can be newly filled, i advances at most n times, and the final scan is n; the output list is excluded from auxiliary space."
+  }
+}
