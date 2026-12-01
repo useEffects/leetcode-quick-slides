@@ -21,9 +21,9 @@
     "code": "def apply_pattern(values):\n    # Explain the state transition.\n    # Explain the progress measure.\n    return values",
     "rules": ["Rule one.", "Rule two."]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "What this minimal example proves.",
-    "steps": [
+    "nodes": [
       {
         "id": "start",
         "label": "Start",

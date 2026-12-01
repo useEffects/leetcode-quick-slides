@@ -39,9 +39,9 @@
       "Do not confuse index equality with value collision."
     ]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "Normalize [1,3,4,2,2] until the second 2 collides.",
-    "steps": [
+    "nodes": [
       {
         "id": "one-already-home",
         "label": "nums[0] already placed",

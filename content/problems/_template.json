@@ -23,9 +23,9 @@
     "code": "def solve(nums):\n    # Explain the value-to-index mapping.\n    # Explain why i advances or stays fixed.\n    return nums",
     "rules": ["Rule one.", "Rule two."]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "What this example proves.",
-    "steps": [
+    "nodes": [
       {
         "id": "start",
         "label": "Start",

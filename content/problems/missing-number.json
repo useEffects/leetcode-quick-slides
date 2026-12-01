@@ -38,9 +38,9 @@
       "No mismatch means the absent value is n."
     ]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "Place values in [4,0,3,1]; 4 is the out-of-range sentinel.",
-    "steps": [
+    "nodes": [
       {
         "id": "skip-four",
         "label": "Skip 4",

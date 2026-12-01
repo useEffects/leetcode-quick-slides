@@ -5,7 +5,7 @@ const slugSchema = z
   .min(1)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a kebab-case slug");
 
-const walkthroughStepSchema = z.object({
+const gistNodeSchema = z.object({
   id: slugSchema,
   label: z.string().min(1),
   description: z.string().min(1),
@@ -36,9 +36,9 @@ const slideSchema = z.object({
     code: z.string().min(20),
     rules: z.array(z.string().min(1)).min(2),
   }),
-  walkthrough: z.object({
+  gist: z.object({
     caption: z.string().min(1),
-    steps: z.array(walkthroughStepSchema).min(2),
+    nodes: z.array(gistNodeSchema).min(2),
   }),
   apply: z.array(z.string().min(1)).min(2),
   finalScan: z.array(z.string().min(1)).min(1),
@@ -105,7 +105,7 @@ export const problemSchema = slideSchema.extend({
 export type PatternContent = z.infer<typeof patternSchema>;
 export type ProblemContent = z.infer<typeof problemSchema>;
 export type SlideContent = PatternContent | ProblemContent;
-export type WalkthroughStep = z.infer<typeof walkthroughStepSchema>;
+export type GistNode = z.infer<typeof gistNodeSchema>;
 
 export type ContentIndex = {
   patterns: PatternContent[];

@@ -5,7 +5,7 @@ import type { SlideContent } from "@/lib/content/schema";
 import type { HighlightedLine, HighlightedToken } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { SlidePanel } from "./slide-panel";
-import { WalkthroughCard } from "./walkthrough-card";
+import { StaticGist } from "./static-gist";
 
 type TokenStyle = CSSProperties & {
   "--shiki-light": string;
@@ -193,11 +193,7 @@ export function SlideDeck({
   return (
     <main className="slide-screen flex w-full flex-1 flex-col">
       <div className="grid min-h-0 flex-1 gap-1 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(28rem,1fr)_minmax(14rem,0.45fr)]">
-        <WalkthroughCard
-          title={content.kind === "problem" ? `#${content.number} · ${content.title}` : content.title}
-          caption={content.walkthrough.caption}
-          steps={content.walkthrough.steps}
-        />
+        <StaticGist content={content} />
         <CommentedCode content={content} highlightedCode={highlightedCode} />
         <RevisionNotes content={content} />
       </div>

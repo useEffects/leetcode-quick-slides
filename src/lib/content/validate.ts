@@ -4,7 +4,7 @@ import {
   type ContentIndex,
   type PatternContent,
   type ProblemContent,
-  type WalkthroughStep,
+  type GistNode,
 } from "./schema";
 
 function assertUnique(values: Array<string | number>, label: string) {
@@ -14,7 +14,7 @@ function assertUnique(values: Array<string | number>, label: string) {
   }
 }
 
-function validateStepReferences(owner: string, step: WalkthroughStep) {
+function validateNodeReferences(owner: string, step: GistNode) {
   const lastIndex = step.array.length - 1;
   const indices = [
     ...step.activeIndices,
@@ -71,10 +71,10 @@ export function validateContentSet(
 
   for (const entry of [...patterns, ...problems]) {
     assertUnique(
-      entry.walkthrough.steps.map((step) => step.id),
-      `${entry.slug} walkthrough step id`,
+      entry.gist.nodes.map((node) => node.id),
+      `${entry.slug} gist node id`,
     );
-    entry.walkthrough.steps.forEach((step) => validateStepReferences(entry.slug, step));
+    entry.gist.nodes.forEach((node) => validateNodeReferences(entry.slug, node));
   }
 
   return { patterns, problems, patternBySlug, problemBySlug };

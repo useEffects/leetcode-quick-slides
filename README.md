@@ -1,6 +1,6 @@
 # LeetCode Quick Slides
 
-Single-screen, visual revision sheets for algorithm patterns and their problem variants. The initial collection covers cyclic placement / Cycle Sort.
+Single-screen, visual revision sheets for algorithm patterns and their problem variants. The initial collection covers Cyclic Sort.
 
 ## Local development
 

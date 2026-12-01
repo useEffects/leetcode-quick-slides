@@ -38,9 +38,9 @@
       "Translate index i back to value i+1."
     ]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "Duplicates in [4,3,2,7,8,2,3,1] leave homes 5 and 6 empty.",
-    "steps": [
+    "nodes": [
       {
         "id": "place-four",
         "label": "4 → index 3",

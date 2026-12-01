@@ -8,7 +8,7 @@ Content files are JSON so the filesystem is the catalog. At build time, every no
 2. Use a unique kebab-case `slug`.
 3. Add each related problem slug to `problemSlugs`.
 4. Keep the question, invariant, and template reusable across the family.
-5. Make every walkthrough step reconstructible from its array state.
+5. Make every static gist node reconstructible from its array state.
 
 The route is generated at `/patterns/<slug>`.
 
@@ -24,12 +24,12 @@ The route is generated at `/patterns/<slug>`.
 
 The route is generated at `/problems/<slug>`.
 
-## Walkthrough contract
+## Static gist contract
 
-- Step IDs must be unique within a slide.
-- `activeIndices`, `placedIndices`, pointer values, and `swap` endpoints must reference the step's array.
-- A step contains the complete post-previous-action state; the UI animates between complete states.
-- Use `note` for the one fact the learner should retain from that step.
+- Gist node IDs must be unique within a slide.
+- `activeIndices`, `placedIndices`, pointer values, and `swap` endpoints must reference the node's array.
+- Each node contains a complete representative state; the UI selects start, key transition, and result nodes and summarizes omitted transitions on arrows.
+- Use `note` for the one result the learner should retain from that node.
 - Keep arrays short enough to remain readable on a laptop slide.
 
 ## Validation

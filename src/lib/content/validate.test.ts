@@ -25,7 +25,7 @@ describe("validateContentSet", () => {
 
   it("rejects broken pointer references", () => {
     const broken = structuredClone(missingRaw);
-    broken.walkthrough.steps[0].pointers.i = 99;
+    broken.gist.nodes[0].pointers.i = 99;
     expect(() =>
       validateContentSet([patternRaw], [broken, ...problems.slice(1)]),
     ).toThrow("references index 99");

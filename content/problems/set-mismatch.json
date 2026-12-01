@@ -38,9 +38,9 @@
       "nums[i] == nums[correct_index] is the stop condition."
     ]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "Normalize [1,2,2,4]; index 2 reveals both values.",
-    "steps": [
+    "nodes": [
       {
         "id": "prefix-settled",
         "label": "1 and 2 placed",

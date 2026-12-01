@@ -38,9 +38,9 @@
       "All matched means n+1 is the first missing positive."
     ]
   },
-  "walkthrough": {
+  "gist": {
     "caption": "Filter and place [3,4,-1,1]; index 1 becomes the first gap.",
-    "steps": [
+    "nodes": [
       {
         "id": "place-three",
         "label": "3 → index 2",

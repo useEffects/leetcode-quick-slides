@@ -41,8 +41,9 @@ describe("SlideDeck", () => {
     expect(
       screen.getByRole("heading", { name: /Find the Duplicate Number/ }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Next step" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next step" })).not.toBeInTheDocument();
     expect(screen.getByText("nums[0] already placed")).toBeInTheDocument();
+    expect(screen.getAllByText("Answer = 2").length).toBeGreaterThan(0);
     expect(screen.getByText("Brute force")).toBeInTheDocument();
     expect(screen.getAllByText(/Floyd's cycle detection/).length).toBeGreaterThan(0);
     expect(screen.getByText(/mutates the array/i)).toBeInTheDocument();
