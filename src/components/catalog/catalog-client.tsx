@@ -77,8 +77,8 @@ export function CatalogClient({
             const group = filtered.filter((problem) => problem.patternSlug === pattern.slug);
             if (group.length === 0) return null;
             return (
-              <Card key={pattern.slug} size="sm" className="gap-0 py-0">
-                <CardHeader className="grid grid-cols-[1fr_auto] items-start gap-3 border-b px-3 py-2">
+              <Card key={pattern.slug} size="sm" className="gap-0 bg-card/60 py-0 ring-0">
+                <CardHeader className="grid grid-cols-[1fr_auto] items-start gap-3 px-3 py-2">
                   <div className="min-w-0">
                     <Link
                       href={`/patterns/${pattern.slug}`}
@@ -93,12 +93,12 @@ export function CatalogClient({
                   </span>
                 </CardHeader>
 
-                <CardContent className="px-0">
+                <CardContent className="space-y-0.5 px-1 pb-1">
                   {group.map((problem) => (
                     <Link
                       key={problem.slug}
                       href={`/problems/${problem.slug}`}
-                      className="grid grid-cols-[2.8rem_1fr_auto] items-center gap-2 border-b px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                      className="grid grid-cols-[2.8rem_1fr_auto] items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50"
                     >
                       <span className="font-mono text-[0.68rem] text-muted-foreground">
                         #{problem.number}
@@ -110,7 +110,7 @@ export function CatalogClient({
                         </div>
                       </div>
                       <div className="flex gap-1">
-                        <Badge variant="outline">{problem.difficulty}</Badge>
+                        <Badge variant="secondary">{problem.difficulty}</Badge>
                         <Badge variant="secondary">{problem.status}</Badge>
                       </div>
                     </Link>
@@ -122,7 +122,7 @@ export function CatalogClient({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="border border-dashed p-8 text-center">
+          <div className="p-8 text-center">
             <h2 className="text-sm font-medium">No matching slides</h2>
             <p className="mt-1 text-xs text-muted-foreground">Clear a filter or broaden the search.</p>
           </div>

@@ -40,7 +40,7 @@ function CommentedCode({
   return (
     <SlidePanel title="Code" className="flex flex-col">
       {content.kind === "problem" && content.caveat ? (
-        <p className="mb-2 border-l-2 border-border pl-2 text-[0.62rem] leading-snug text-muted-foreground">
+        <p className="mb-2 bg-muted/25 px-2 py-1 text-[0.62rem] leading-snug text-muted-foreground">
           {content.caveat}
         </p>
       ) : null}
@@ -88,37 +88,7 @@ function CommentedCode({
   );
 }
 
-function ComplexityAndTwists({ content }: { content: SlideContent }) {
-  return (
-    <SlidePanel title="Complexity + twists">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <div className="border border-border bg-muted/30 p-2">
-          <strong className="font-mono text-base text-foreground">Time {content.complexity.time}</strong>
-          <p className="mt-1 text-[0.62rem] leading-snug text-muted-foreground">{content.complexity.why}</p>
-        </div>
-        <div className="border border-border bg-muted/30 p-2">
-          <strong className="font-mono text-base text-foreground">
-            Space {content.complexity.space}
-          </strong>
-          <p className="mt-1 text-[0.62rem] leading-snug text-muted-foreground">
-            {content.complexity.spaceWhy}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-2 grid gap-1.5 lg:grid-cols-3">
-        {content.interviewQuestions.map((item) => (
-          <div key={item.question} className="bg-muted/50 p-2">
-            <p className="text-[0.64rem] font-semibold leading-snug text-foreground">{item.question}</p>
-            <p className="mt-1 text-[0.59rem] leading-snug text-muted-foreground">{item.answer}</p>
-          </div>
-        ))}
-      </div>
-    </SlidePanel>
-  );
-}
-
-function Notes({ content }: { content: SlideContent }) {
+function RevisionNotes({ content }: { content: SlideContent }) {
   const approaches = [
     ["Brute force", content.approaches.bruteForce],
     ["Better", content.approaches.better],
@@ -126,50 +96,85 @@ function Notes({ content }: { content: SlideContent }) {
   ] as const;
 
   return (
-    <SlidePanel title="Notes">
-      <div className="grid gap-1.5 md:grid-cols-3">
-        {approaches.map(([label, approach], index) => (
-          <div
-            key={label}
-            className={cn(
-              "border-l-2 border-border bg-muted/30 p-2",
-              index === 2 && "border-l-foreground",
-            )}
-          >
-            <div className="flex justify-between gap-2">
-              <strong className="text-[0.66rem] text-foreground">{label}</strong>
-              <span className="font-mono text-[0.58rem] text-muted-foreground">
-                {approach.time} · {approach.space}
-              </span>
-            </div>
-            <p className="mt-1 text-[0.59rem] leading-snug text-muted-foreground">{approach.idea}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-2 grid gap-2 md:grid-cols-2">
-        <div>
-          <h3 className="text-[0.63rem] font-semibold uppercase tracking-wider text-foreground">
-            Why this pattern
+    <SlidePanel title="Revision notes" className="lg:col-span-2">
+      <div className="grid gap-x-5 gap-y-3 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
+            Approaches
           </h3>
-          <ol className="mt-1 space-y-0.5">
+          <div className="mt-1.5 grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
+            {approaches.map(([label, approach], index) => (
+              <div key={label} className={cn(index === 2 && "text-foreground")}>
+                <div className="flex justify-between gap-2">
+                  <strong className="text-[0.64rem]">{label}</strong>
+                  <span className="font-mono text-[0.56rem] text-muted-foreground">
+                    {approach.time} · {approach.space}
+                  </span>
+                </div>
+                <p className="text-[0.58rem] leading-snug text-muted-foreground">
+                  {approach.idea}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4">
+          <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
+            Recognition
+          </h3>
+          <ol className="mt-1.5 space-y-0.5">
             {content.approaches.hints.map((hint, index) => (
-              <li key={hint} className="text-[0.59rem] leading-snug text-muted-foreground">
+              <li key={hint} className="text-[0.58rem] leading-snug text-muted-foreground">
                 <span className="mr-1 font-mono text-foreground">{index + 1}.</span>
                 {hint}
               </li>
             ))}
           </ol>
-        </div>
-        <div>
-          <h3 className="text-[0.63rem] font-semibold uppercase tracking-wider text-foreground">
-            Why not the others
+
+          <h3 className="mt-2 text-[0.62rem] font-semibold uppercase tracking-wider">
+            Alternatives
           </h3>
           <div className="mt-1 space-y-0.5">
             {content.approaches.alternatives.map((alternative) => (
-              <p key={alternative.name} className="text-[0.59rem] leading-snug text-muted-foreground">
-                <strong className="text-foreground">{alternative.name}:</strong> {alternative.verdict}
+              <p key={alternative.name} className="text-[0.58rem] leading-snug text-muted-foreground">
+                <strong className="text-foreground">{alternative.name}:</strong>{" "}
+                {alternative.verdict}
               </p>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4">
+          <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
+            Cost
+          </h3>
+          <div className="mt-1.5 grid grid-cols-2 gap-3">
+            <div>
+              <strong className="font-mono text-sm">Time {content.complexity.time}</strong>
+              <p className="text-[0.58rem] leading-snug text-muted-foreground">
+                {content.complexity.why}
+              </p>
+            </div>
+            <div>
+              <strong className="font-mono text-sm">Space {content.complexity.space}</strong>
+              <p className="text-[0.58rem] leading-snug text-muted-foreground">
+                {content.complexity.spaceWhy}
+              </p>
+            </div>
+          </div>
+
+          <h3 className="mt-2 text-[0.62rem] font-semibold uppercase tracking-wider">
+            Twists
+          </h3>
+          <div className="mt-1 grid gap-x-3 gap-y-1 sm:grid-cols-2">
+            {content.interviewQuestions.map((item) => (
+              <div key={item.question}>
+                <p className="text-[0.59rem] font-semibold leading-snug">{item.question}</p>
+                <p className="text-[0.56rem] leading-snug text-muted-foreground">
+                  {item.answer}
+                </p>
+              </div>
             ))}
           </div>
         </div>
@@ -186,16 +191,15 @@ export function SlideDeck({
   highlightedCode: HighlightedLine[];
 }) {
   return (
-    <main className="slide-screen flex w-full flex-1 flex-col p-1">
-      <div className="grid min-h-0 flex-1 gap-1 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(25rem,1.05fr)_minmax(21rem,0.95fr)]">
+    <main className="slide-screen flex w-full flex-1 flex-col">
+      <div className="grid min-h-0 flex-1 gap-1 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(28rem,1fr)_minmax(14rem,0.45fr)]">
         <WalkthroughCard
           title={content.kind === "problem" ? `#${content.number} · ${content.title}` : content.title}
           caption={content.walkthrough.caption}
           steps={content.walkthrough.steps}
         />
         <CommentedCode content={content} highlightedCode={highlightedCode} />
-        <Notes content={content} />
-        <ComplexityAndTwists content={content} />
+        <RevisionNotes content={content} />
       </div>
     </main>
   );

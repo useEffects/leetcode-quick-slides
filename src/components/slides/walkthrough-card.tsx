@@ -67,7 +67,7 @@ export function WalkthroughCard({
       <p className="text-xs leading-snug text-muted-foreground">{caption}</p>
       <ArrayVisualizer step={step} />
 
-      <div aria-live="polite" className="min-h-14 rounded-md border border-border bg-muted/40 p-2.5">
+      <div aria-live="polite" className="min-h-14 bg-muted/30 p-2.5">
         <motion.div
           key={step.id}
           initial={reduceMotion ? false : { opacity: 0, y: 5 }}
@@ -107,7 +107,7 @@ export function WalkthroughCard({
             Reset
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="xs"
             onClick={() => dispatch({ type: "previous" })}
             disabled={index === 0}
@@ -116,7 +116,7 @@ export function WalkthroughCard({
             Prev
           </Button>
           <Button
-            variant="outline"
+            variant="secondary"
             size="xs"
             onClick={() => setPlaying((current) => !current)}
             aria-label={playing ? "Pause walkthrough" : "Play walkthrough"}
@@ -124,7 +124,7 @@ export function WalkthroughCard({
             {playing ? "Pause" : "Play"}
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="xs"
             onClick={() => dispatch({ type: "next" })}
             disabled={index === steps.length - 1}
