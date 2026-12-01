@@ -17,7 +17,7 @@ function getTokenStyle(token: HighlightedToken): TokenStyle {
   return {
     "--shiki-light": token.light.color ?? "var(--foreground)",
     "--shiki-dark": token.dark.color ?? "var(--foreground)",
-    fontStyle: fontStyle & 1 ? "italic" : undefined,
+    fontStyle: "normal",
     fontWeight: fontStyle & 2 ? 700 : undefined,
     textDecoration: fontStyle & 4 ? "underline" : undefined,
   };
@@ -38,7 +38,17 @@ function CommentedCode({
           {content.caveat}
         </p>
       ) : null}
-      <ol className="min-h-0 flex-1 overflow-auto bg-muted/40 py-2 font-mono text-[0.6rem] leading-[1.42]">
+      <ol
+        className="code-surface min-h-0 flex-1 overflow-auto bg-muted/40 py-2 text-[0.6rem] leading-[1.42]"
+        style={{
+          fontFamily:
+            '"Cascadia Code Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          fontStyle: "normal",
+          fontVariantLigatures: "common-ligatures contextual discretionary-ligatures",
+          fontVariantNumeric: "tabular-nums",
+          fontFeatureSettings: '"liga" 1, "calt" 1, "dlig" 1',
+        }}
+      >
         {highlightedCode.map((line, index) => (
             <li key={index} className="grid grid-cols-[1.8rem_1fr] px-2">
               <span className="select-none text-right text-muted-foreground">{index + 1}</span>

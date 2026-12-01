@@ -51,5 +51,7 @@ describe("SlideDeck", () => {
     const token = document.querySelector<HTMLElement>(".shiki-token");
     expect(token?.style.getPropertyValue("--shiki-light")).toBe("#4c4f69");
     expect(token?.style.getPropertyValue("--shiki-dark")).toBe("#cdd6f4");
+    expect(token?.style.fontStyle).toBe("normal");
+    expect(document.querySelector(".code-surface")).toBeInTheDocument();
   });
 });
