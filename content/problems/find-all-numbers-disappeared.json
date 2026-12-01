@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def disappeared(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - 1\n\n        if v != nums[home]:\n            # Fill v's home; re-check i.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Correct or duplicate-at-home.\n            i += 1\n\n    # Broken home i means i + 1 is absent.\n    return [i + 1 for i, v in enumerate(nums) if v != i + 1]",
+    "code": "class Solution:\n    def findDisappearedNumbers(self, nums: list[int]) -> list[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i] - 1\n            if 0 <= correct_index < n and nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            else:\n                i += 1\n\n        j = 0\n        for i in range(n):\n            if i != nums[i] - 1:\n                nums[j] = i + 1\n                j += 1\n\n        del nums[j:]\n        return nums",
     "rules": [
       "Equal-at-home means duplicate, so advance.",
       "Collect every mismatch, not just the first.",

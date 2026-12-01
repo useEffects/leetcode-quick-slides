@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def missing_number(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n\n        # v goes to index v; n has no home.\n        if v < len(nums) and v != nums[v]:\n            # Keep i; classify the incoming value.\n            nums[i], nums[v] = nums[v], nums[i]\n        else:\n            i += 1\n\n    # First broken value=index relation is the gap.\n    for i, v in enumerate(nums):\n        if v != i:\n            return i\n\n    # All physical indices matched: n is missing.\n    return len(nums)",
+    "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i]\n            if nums[i] < n and nums[i] != nums[correct_index]:\n                nums[correct_index], nums[i] = nums[i], nums[correct_index]\n\n            else:\n                i += 1\n\n        for i in range(n):\n            if nums[i] != i:\n                return i\n\n        return n",
     "rules": [
       "Only values below n have a physical home.",
       "The mismatch index is the missing value.",

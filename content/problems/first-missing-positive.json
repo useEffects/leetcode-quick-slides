@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def first_missing_positive(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - 1\n\n        # Only 1..n can affect the answer.\n        useful = 1 <= v <= len(nums)\n        if useful and v != nums[home]:\n            # Place v; re-check the incoming value.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Ignore noise, settled values, duplicates.\n            i += 1\n\n    # First broken home is the smallest gap.\n    for i, v in enumerate(nums):\n        if v != i + 1:\n            return i + 1\n\n    return len(nums) + 1",
+    "code": "class Solution:\n    def firstMissingPositive(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i] - 1\n            if (\n                0 <= correct_index < n\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            else:\n                i += 1\n\n        for j, num in enumerate(nums):\n            if num != j + 1:\n                return j + 1\n\n        return n + 1",
     "rules": [
       "Range-check before reading nums[home].",
       "Ignore every value outside 1..n.",

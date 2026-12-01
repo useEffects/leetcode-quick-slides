@@ -31,7 +31,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def set_mismatch(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - 1\n\n        if v != nums[home]:\n            # Put v home; re-check i.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Correct or duplicate collision.\n            i += 1\n\n    for i, v in enumerate(nums):\n        if v != i + 1:\n            # Actual repeats; expected disappeared.\n            return [v, i + 1]\n\n    raise ValueError('one mismatch required')",
+    "code": "class Solution:\n    def findErrorNums(self, nums: List[int]) -> List[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i] - 1\n            if nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            else:\n                i += 1\n\n        for i in range(n):\n            if nums[i] != i + 1:\n                return [nums[i], i + 1]",
     "rules": [
       "Return [duplicate, missing] in that order.",
       "The duplicate occupies the missing value's home.",

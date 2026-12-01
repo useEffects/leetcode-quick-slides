@@ -32,7 +32,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def find_duplicate_mutating(nums):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - 1\n\n        if home == i:\n            # v already owns its home.\n            i += 1\n        elif v == nums[home]:\n            # A second v hit an occupied home.\n            return v\n        else:\n            # Place v; re-check the incoming value.\n            nums[i], nums[home] = nums[home], nums[i]\n\n    raise ValueError('duplicate required by constraints')",
+    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i] - 1\n            if (\n                0 <= correct_index < n\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            else:\n                i += 1\n\n        for i, num in enumerate(nums):\n            if num != i + 1:\n                return num",
     "rules": [
       "Check the no-mutation constraint before choosing this method.",
       "A home collision returns immediately.",
