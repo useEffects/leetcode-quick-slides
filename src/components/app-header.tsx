@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { BookOpenCheck, Library, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function AppHeader() {
@@ -13,29 +12,22 @@ export function AppHeader() {
 
   return (
     <header className="app-header flex h-13 shrink-0 items-center justify-between border-b border-border/70 bg-background/90 px-3 backdrop-blur md:px-5">
-      <Link
-        href="/patterns/cyclic-sort"
-        className="flex items-center gap-2 font-semibold tracking-tight"
-      >
-        <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground">
-          <BookOpenCheck className="size-4" aria-hidden="true" />
-        </span>
-        <span>Quick Slides</span>
+      <Link href="/patterns/cyclic-sort" className="font-semibold tracking-tight">
+        Quick Slides
       </Link>
 
       <nav className="flex items-center gap-1" aria-label="Primary navigation">
         <Button render={<Link href="/catalog" />} nativeButton={false} variant="ghost" size="sm">
-          <Library data-icon="inline-start" />
           Catalog
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="sm"
           aria-label="Cycle color theme"
           title="Cycle Mocha, Latte, and system themes"
           onClick={() => setTheme(nextTheme)}
         >
-          <Palette />
+          Theme
         </Button>
       </nav>
     </header>

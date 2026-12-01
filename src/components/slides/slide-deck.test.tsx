@@ -37,7 +37,7 @@ describe("SlideDeck", () => {
     expect(screen.getByText("Brute force")).toBeInTheDocument();
     expect(screen.getAllByText(/Floyd's cycle detection/).length).toBeGreaterThan(0);
     expect(screen.getByText(/mutates the array/i)).toBeInTheDocument();
-    expect(screen.getByTestId("formula")).toHaveTextContent("duplicate");
+    expect(screen.getByText(/A second v hit an occupied home/)).toBeInTheDocument();
     expect(screen.getByText(/Space O\(1\)/)).toBeInTheDocument();
   });
 });

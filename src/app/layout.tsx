@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "@xyflow/react/dist/style.css";
-import "katex/dist/katex.min.css";
 import "./globals.css";
 import { AppHeader } from "@/components/app-header";
 import { Providers } from "@/components/providers";

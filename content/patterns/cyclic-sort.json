@@ -35,7 +35,7 @@
   },
   "template": {
     "language": "python",
-    "code": "def cyclic_place(nums, offset):\n    i = 0\n    while i < len(nums):\n        v = nums[i]\n        home = v - offset\n\n        # Guard before nums[home].\n        valid = 0 <= home < len(nums)\n\n        if valid and v != nums[home]:\n            # Swap; keep i for the incoming value.\n            nums[i], nums[home] = nums[home], nums[i]\n        else:\n            # Settled / duplicate / irrelevant.\n            i += 1\n\n    return nums",
+    "code": "def cyclic_place(nums, offset):\n    # offset=0 for values 0..n; offset=1 for values 1..n.\n    i = 0\n\n    while i < len(nums):\n        # Keep resolving this slot until its value is settled.\n        v = nums[i]\n\n        # The value itself tells us its canonical index.\n        home = v - offset\n\n        # Never read nums[home] before proving home is valid.\n        valid = 0 <= home < len(nums)\n\n        # Swap only when v can enter a different, useful home.\n        if valid and v != nums[home]:\n            # This permanently places v at home.\n            nums[i], nums[home] = nums[home], nums[i]\n\n            # No i += 1: the incoming nums[i] is still unclassified.\n        else:\n            # Advance when correct, duplicated, or outside the range.\n            i += 1\n\n    # Each problem customizes the final mismatch scan.\n    return nums",
     "rules": [
       "Do not increment i after a swap.",
       "Guard the home index before reading it.",

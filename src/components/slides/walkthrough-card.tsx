@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import type { WalkthroughStep } from "@/lib/content/schema";
@@ -99,37 +98,37 @@ export function WalkthroughCard({
         <div className="flex gap-1">
           <Button
             variant="ghost"
-            size="icon-xs"
+            size="xs"
             onClick={() => dispatch({ type: "first" })}
             aria-label="Reset walkthrough"
           >
-            <RotateCcw />
+            Reset
           </Button>
           <Button
             variant="outline"
-            size="icon-xs"
+            size="xs"
             onClick={() => dispatch({ type: "previous" })}
             disabled={index === 0}
             aria-label="Previous step"
           >
-            <ChevronLeft />
+            Prev
           </Button>
           <Button
             variant="outline"
-            size="icon-xs"
+            size="xs"
             onClick={() => setPlaying((current) => !current)}
             aria-label={playing ? "Pause walkthrough" : "Play walkthrough"}
           >
-            {playing ? <Pause /> : <Play />}
+            {playing ? "Pause" : "Play"}
           </Button>
           <Button
             variant="outline"
-            size="icon-xs"
+            size="xs"
             onClick={() => dispatch({ type: "next" })}
             disabled={index === steps.length - 1}
             aria-label="Next step"
           >
-            <ChevronRight />
+            Next
           </Button>
         </div>
       </div>
