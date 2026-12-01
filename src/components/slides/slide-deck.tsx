@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -19,8 +18,6 @@ import { RevisionControls } from "./revision-controls";
 import { SlidePanel } from "./slide-panel";
 import { TemplateFlow } from "./template-flow";
 import { WalkthroughCard } from "./walkthrough-card";
-
-type SlideTab = "walkthrough" | "approaches" | "thought" | "interview";
 
 function ProblemSwitcher({
   pattern,
@@ -257,40 +254,6 @@ function ApproachLadderPanel({ content }: { content: SlideContent }) {
   );
 }
 
-function SlideTabs({
-  active,
-  onChange,
-}: {
-  active: SlideTab;
-  onChange: (tab: SlideTab) => void;
-}) {
-  const labels: Record<SlideTab, string> = {
-    walkthrough: "Walkthrough",
-    approaches: "Approaches",
-    thought: "Thought process",
-    interview: "Q&A + cost",
-  };
-
-  return (
-    <div className="grid grid-cols-4 gap-1 rounded-xl border border-border/70 bg-card/70 p-1">
-      {(Object.keys(labels) as SlideTab[]).map((tab) => (
-        <button
-          key={tab}
-          type="button"
-          onClick={() => onChange(tab)}
-          className={cn(
-            "rounded-lg px-1 py-2 text-[0.62rem] font-bold uppercase tracking-[0.08em] transition",
-            active === tab ? "bg-mauve text-crust" : "text-subtext0 hover:bg-surface0",
-          )}
-          aria-pressed={active === tab}
-        >
-          {labels[tab]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function SlideDeck({
   content,
   pattern,
@@ -301,11 +264,10 @@ export function SlideDeck({
   problems: ProblemContent[];
 }) {
   const isProblem = content.kind === "problem";
-  const [activeTab, setActiveTab] = useState<SlideTab>("walkthrough");
 
   return (
-    <main className="slide-screen mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-2.5 px-2.5 py-2.5 md:px-4">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/70 px-3 py-2">
+    <main className="slide-screen flex w-full flex-1 flex-col">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-card/70 px-3 py-1.5">
         <div className="min-w-0">
           <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
             <Link
@@ -335,19 +297,14 @@ export function SlideDeck({
         </div>
       </header>
 
-      <SlideTabs active={activeTab} onChange={setActiveTab} />
-      <div className="min-h-0 flex-1 [&>section]:h-full">
-        {activeTab === "walkthrough" ? (
-          <WalkthroughCard caption={content.walkthrough.caption} steps={content.walkthrough.steps} />
-        ) : null}
-        {activeTab === "approaches" ? <ApproachLadderPanel content={content} /> : null}
-        {activeTab === "thought" ? <ThoughtProcessPanel content={content} /> : null}
-        {activeTab === "interview" ? (
-          <div className="grid gap-2.5 lg:grid-cols-[1.15fr_0.85fr]">
-            <InterviewPanel content={content} />
-            <ComplexityPanel content={content} />
-          </div>
-        ) : null}
+      <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[1.15fr_0.85fr] lg:grid-rows-[minmax(24rem,1.05fr)_minmax(22rem,0.95fr)]">
+        <WalkthroughCard caption={content.walkthrough.caption} steps={content.walkthrough.steps} />
+        <ThoughtProcessPanel content={content} />
+        <ApproachLadderPanel content={content} />
+        <div className="grid min-h-0 gap-0 lg:grid-rows-[1fr_auto]">
+          <InterviewPanel content={content} />
+          <ComplexityPanel content={content} />
+        </div>
       </div>
 
       <p className="sr-only">

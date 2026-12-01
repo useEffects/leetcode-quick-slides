@@ -36,6 +36,11 @@ export function ArrayVisualizer({ step }: { step: WalkthroughStep }) {
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
                     key={`${index}-${value}`}
+                    className={cn(
+                      active && "text-peach",
+                      placed && !active && "text-green",
+                      !active && !placed && "text-text",
+                    )}
                     initial={reduceMotion ? false : { opacity: 0, scale: 0.65 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={reduceMotion ? undefined : { opacity: 0, scale: 1.25 }}

@@ -14,7 +14,7 @@ export function SlidePanel({
   return (
     <section
       className={cn(
-        "min-h-0 overflow-hidden rounded-xl border border-border/70 bg-card/80 p-3 shadow-sm",
+        "min-h-0 overflow-hidden border-b border-border/70 bg-card/80 p-3",
         className,
       )}
     >
