@@ -78,6 +78,16 @@ export function StaticGist({ content }: { content: SlideContent }) {
   return (
     <SlidePanel
       title={content.kind === "problem" ? `#${content.number} · ${content.title}` : content.title}
+      action={content.kind === "problem" ? (
+        <a
+          href={content.leetcodeUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="text-[0.62rem] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Open in LeetCode ↗
+        </a>
+      ) : null}
     >
       <figure className="flex min-h-0 flex-1 flex-col justify-center">
         <figcaption className="text-xs text-muted-foreground">

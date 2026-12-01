@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -12,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import type { PatternContent, ProblemContent } from "@/lib/content/schema";
 
 const all = "All";
@@ -25,13 +34,6 @@ export function CatalogClient({
 }) {
   const [query, setQuery] = useState("");
   const [difficulty, setDifficulty] = useState(all);
-  const [status, setStatus] = useState(all);
-  const [topic, setTopic] = useState(all);
-
-  const topics = useMemo(
-    () => [...new Set(problems.flatMap((problem) => problem.topics))].sort(),
-    [problems],
-  );
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -46,74 +48,103 @@ export function CatalogClient({
         .toLowerCase();
       return (
         (!needle || searchable.includes(needle)) &&
-        (difficulty === all || problem.difficulty === difficulty) &&
-        (status === all || problem.status === status) &&
-        (topic === all || problem.topics.includes(topic))
+        (difficulty === all || problem.difficulty === difficulty)
       );
     });
-  }, [difficulty, problems, query, status, topic]);
+  }, [difficulty, problems, query]);
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-5xl p-3">
-        <header className="mb-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Algorithms</h1>
+      <div className="mx-auto w-full max-w-4xl px-4 py-10 md:py-16">
+        <header className="mb-8 space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Quick Slides</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Compact visual revision for algorithm patterns and interview problems.
+          </p>
         </header>
 
-        <section className="mb-3 grid gap-1 md:grid-cols-[1fr_auto_auto_auto]">
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search title, number, pattern, or topic"
-            aria-label="Search catalog"
-          />
-          <FilterSelect label="Difficulty" value={difficulty} onChange={setDifficulty} options={["Easy", "Medium", "Hard"]} />
-          <FilterSelect label="Status" value={status} onChange={setStatus} options={["core", "variant", "advanced"]} />
-          <FilterSelect label="Topic" value={topic} onChange={setTopic} options={topics} />
-        </section>
+        <Card size="sm" className="mb-6">
+          <CardContent className="flex flex-row flex-wrap gap-3">
+            <Input
+              className="min-w-52 flex-1"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by title or number"
+              aria-label="Search catalog"
+            />
+            <FilterSelect
+              label="Difficulty"
+              value={difficulty}
+              onChange={setDifficulty}
+              options={["Easy", "Medium", "Hard"]}
+            />
+          </CardContent>
+        </Card>
 
         <div className="space-y-3">
           {patterns.map((pattern) => {
             const group = filtered.filter((problem) => problem.patternSlug === pattern.slug);
             if (group.length === 0) return null;
             return (
-              <Card key={pattern.slug} size="sm" className="gap-0 bg-card/60 py-0 ring-0">
-                <CardHeader className="grid grid-cols-[1fr_auto] items-start gap-3 px-3 py-2">
-                  <div className="min-w-0">
+              <Card key={pattern.slug}>
+                <CardHeader>
+                  <CardTitle>
                     <Link
                       href={`/patterns/${pattern.slug}`}
-                      className="text-base font-semibold text-foreground underline-offset-4 hover:underline"
+                      className="underline-offset-4 hover:underline"
                     >
                       {pattern.title}
                     </Link>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{pattern.summary}</p>
-                  </div>
-                  <span className="shrink-0 font-mono text-[0.65rem] text-muted-foreground">
+                  </CardTitle>
+                  <CardDescription>{pattern.summary}</CardDescription>
+                  <CardAction>
+                    <span className="font-mono text-xs text-muted-foreground">
                     {group.length} problems
-                  </span>
+                    </span>
+                  </CardAction>
                 </CardHeader>
 
-                <CardContent className="space-y-0.5 px-1 pb-1">
-                  {group.map((problem) => (
-                    <Link
-                      key={problem.slug}
-                      href={`/problems/${problem.slug}`}
-                      className="grid grid-cols-[2.8rem_1fr_auto] items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50"
-                    >
-                      <span className="font-mono text-[0.68rem] text-muted-foreground">
-                        #{problem.number}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{problem.title}</div>
-                        <div className="truncate text-[0.62rem] text-muted-foreground">
-                          {problem.topics.join(" · ")}
+                <CardContent className="space-y-0">
+                  {group.map((problem, problemIndex) => (
+                    <div key={problem.slug}>
+                      {problemIndex > 0 ? <Separator /> : null}
+                      <div className="flex flex-row flex-wrap items-center gap-3 py-3">
+                        <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">
+                          #{problem.number}
+                        </span>
+                        <Link
+                          href={`/problems/${problem.slug}`}
+                          className="min-w-40 flex-1 text-sm font-medium underline-offset-4 hover:underline"
+                        >
+                          {problem.title}
+                        </Link>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">{problem.difficulty}</Badge>
+                          <Button
+                            render={<Link href={`/problems/${problem.slug}`} />}
+                            nativeButton={false}
+                            variant="default"
+                            size="sm"
+                          >
+                            Review
+                          </Button>
+                          <Button
+                            render={
+                              <a
+                                href={problem.leetcodeUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                              />
+                            }
+                            nativeButton={false}
+                            variant="outline"
+                            size="sm"
+                          >
+                            LeetCode
+                          </Button>
                         </div>
                       </div>
-                      <div className="flex gap-1">
-                        <Badge variant="secondary">{problem.difficulty}</Badge>
-                        <Badge variant="secondary">{problem.status}</Badge>
-                      </div>
-                    </Link>
+                    </div>
                   ))}
                 </CardContent>
               </Card>
@@ -148,7 +179,7 @@ function FilterSelect({
       value={value}
       onValueChange={(nextValue) => onChange(nextValue ?? all)}
     >
-      <SelectTrigger size="sm" className="w-full min-w-28" aria-label={label}>
+      <SelectTrigger size="sm" className="w-36" aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

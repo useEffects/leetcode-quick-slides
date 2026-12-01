@@ -44,6 +44,10 @@ describe("SlideDeck", () => {
     expect(screen.queryByRole("button", { name: "Next step" })).not.toBeInTheDocument();
     expect(screen.getByText("nums[0] already placed")).toBeInTheDocument();
     expect(screen.getAllByText("Answer = 2").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /Open in LeetCode/ })).toHaveAttribute(
+      "href",
+      problem.leetcodeUrl,
+    );
     expect(screen.getByText("Brute force")).toBeInTheDocument();
     expect(screen.getAllByText(/Floyd's cycle detection/).length).toBeGreaterThan(0);
     expect(screen.getByText(/mutates the array/i)).toBeInTheDocument();

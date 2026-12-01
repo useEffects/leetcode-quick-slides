@@ -95,6 +95,7 @@ export const problemSchema = slideSchema.extend({
   slug: slugSchema,
   title: z.string().min(1),
   number: z.number().int().positive(),
+  leetcodeUrl: z.string().url(),
   patternSlug: slugSchema,
   difficulty: z.enum(["Easy", "Medium", "Hard"]),
   status: z.enum(["core", "variant", "advanced"]),

@@ -3,6 +3,7 @@
   "slug": "first-missing-positive",
   "title": "First Missing Positive",
   "number": 41,
+  "leetcodeUrl": "https://leetcode.com/problems/first-missing-positive/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Hard",
   "status": "advanced",
