@@ -5,7 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://leetcode-quick-slides.vercel.app";
   const { patterns, problems } = getContentIndex();
   return [
-    { url: `${base}/catalog`, changeFrequency: "weekly", priority: 0.8 },
+    { url: base, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/catalog`, changeFrequency: "weekly", priority: 0.7 },
     ...patterns.map((pattern) => ({
       url: `${base}/patterns/${pattern.slug}`,
       changeFrequency: "monthly" as const,

@@ -19,7 +19,7 @@ export function SlidePanel({
       )}
     >
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-lavender">
+        <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-foreground">
           {title}
         </h2>
         {eyebrow ? (

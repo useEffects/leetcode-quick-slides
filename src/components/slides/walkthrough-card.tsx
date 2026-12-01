@@ -9,9 +9,11 @@ import { ArrayVisualizer } from "./array-visualizer";
 import { SlidePanel } from "./slide-panel";
 
 export function WalkthroughCard({
+  title = "Visualization",
   caption,
   steps,
 }: {
+  title?: string;
   caption: string;
   steps: WalkthroughStep[];
 }) {
@@ -61,22 +63,22 @@ export function WalkthroughCard({
   const progress = useMemo(() => `${index + 1} / ${steps.length}`, [index, steps.length]);
 
   return (
-    <SlidePanel title="Visual walkthrough" eyebrow="← → step · space autoplay" className="flex flex-col">
+    <SlidePanel title={title} eyebrow="visual walkthrough" className="flex flex-col">
       <p className="text-xs leading-snug text-muted-foreground">{caption}</p>
       <ArrayVisualizer step={step} />
 
-      <div aria-live="polite" className="min-h-14 rounded-lg border border-surface1 bg-surface0/50 p-2.5">
+      <div aria-live="polite" className="min-h-14 rounded-md border border-border bg-muted/40 p-2.5">
         <motion.div
           key={step.id}
           initial={reduceMotion ? false : { opacity: 0, y: 5 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="flex items-center justify-between gap-2">
-            <strong className="text-sm text-text">{step.label}</strong>
-            <span className="font-mono text-[0.62rem] text-subtext0">{progress}</span>
+            <strong className="text-sm text-foreground">{step.label}</strong>
+            <span className="font-mono text-[0.62rem] text-muted-foreground">{progress}</span>
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-subtext1">{step.description}</p>
-          {step.note ? <p className="mt-1 text-[0.68rem] font-semibold text-yellow">{step.note}</p> : null}
+          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{step.description}</p>
+          {step.note ? <p className="mt-1 text-[0.68rem] font-semibold text-foreground">{step.note}</p> : null}
         </motion.div>
       </div>
 
@@ -88,7 +90,7 @@ export function WalkthroughCard({
               type="button"
               onClick={() => dispatch({ type: "go", index: candidateIndex })}
               className={`h-1.5 rounded-full transition-all ${
-                candidateIndex === index ? "w-6 bg-mauve" : "w-2 bg-surface2 hover:bg-overlay0"
+                candidateIndex === index ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30"
               }`}
               aria-label={`Go to step ${candidateIndex + 1}: ${candidate.label}`}
               aria-current={candidateIndex === index ? "step" : undefined}

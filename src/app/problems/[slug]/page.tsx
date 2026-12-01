@@ -34,14 +34,5 @@ export default async function ProblemPage({
   const problem = index.problemBySlug.get(slug);
   if (!problem) notFound();
 
-  const pattern = index.patternBySlug.get(problem.patternSlug);
-  if (!pattern) throw new Error(`Validated pattern ${problem.patternSlug} is unavailable`);
-
-  const problems = pattern.problemSlugs.map((problemSlug) => {
-    const related = index.problemBySlug.get(problemSlug);
-    if (!related) throw new Error(`Validated problem ${problemSlug} is unavailable`);
-    return related;
-  });
-
-  return <SlideDeck content={problem} pattern={pattern} problems={problems} />;
+  return <SlideDeck content={problem} />;
 }

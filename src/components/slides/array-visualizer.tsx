@@ -28,19 +28,15 @@ export function ArrayVisualizer({ step }: { step: WalkthroughStep }) {
               <div
                 className={cn(
                   "relative grid aspect-square min-h-9 place-items-center rounded-lg border font-mono text-sm font-bold transition-colors sm:text-base md:text-2xl",
-                  placed && "border-green/50 bg-green/12 text-green",
-                  active && "border-peach bg-peach/15 text-peach ring-2 ring-peach/20",
-                  !placed && !active && "border-surface1 bg-surface0/65",
+                  placed && "border-border bg-muted text-foreground",
+                  active && "border-foreground bg-accent text-foreground ring-1 ring-foreground/20",
+                  !placed && !active && "border-border bg-background",
                 )}
               >
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
                     key={`${index}-${value}`}
-                    className={cn(
-                      active && "text-peach",
-                      placed && !active && "text-green",
-                      !active && !placed && "text-text",
-                    )}
+                    className="text-foreground"
                     initial={reduceMotion ? false : { opacity: 0, scale: 0.65 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={reduceMotion ? undefined : { opacity: 0, scale: 1.25 }}
@@ -61,13 +57,13 @@ export function ArrayVisualizer({ step }: { step: WalkthroughStep }) {
         {pointerEntries.map(([label, index]) => (
           <span
             key={label}
-            className="rounded-md border border-blue/30 bg-blue/10 px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-blue"
+            className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-secondary-foreground"
           >
             {label} → {index}
           </span>
         ))}
         {step.swap ? (
-          <span className="rounded-md border border-mauve/30 bg-mauve/10 px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-mauve">
+          <span className="rounded-md border border-border bg-primary px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-primary-foreground">
             swap({step.swap[0]}, {step.swap[1]})
           </span>
         ) : null}

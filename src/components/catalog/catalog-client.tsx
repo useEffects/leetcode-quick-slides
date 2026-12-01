@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { PatternContent, ProblemContent } from "@/lib/content/schema";
 
@@ -46,85 +45,83 @@ export function CatalogClient({
   }, [difficulty, problems, query, status, topic]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:py-10">
-      <header className="mb-6">
-        <Badge className="mb-3">Content index</Badge>
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Revision catalog</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Compact, checked-in slides grouped by reusable problem-solving pattern.
-        </p>
-      </header>
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto w-full max-w-5xl p-3">
+        <header className="mb-4">
+          <h1 className="text-2xl font-semibold tracking-tight">Algorithm revision</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pick a pattern or problem. Each page is one compact revision sheet.
+          </p>
+        </header>
 
-      <section className="sticky top-2 z-10 mb-6 grid gap-2 rounded-xl border border-border/70 bg-background/90 p-2.5 shadow-lg backdrop-blur md:grid-cols-[1fr_auto_auto_auto]">
-        <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-3">
-          <Search className="size-4 text-muted-foreground" aria-hidden="true" />
+        <section className="mb-4 grid gap-1 border bg-card p-1 md:grid-cols-[1fr_auto_auto_auto]">
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search number, title, pattern, topic…"
-            className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            placeholder="Search title, number, pattern, or topic"
+            className="h-8 min-w-0 border bg-background px-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+            aria-label="Search catalog"
           />
-        </label>
-        <FilterSelect label="Difficulty" value={difficulty} onChange={setDifficulty} options={["Easy", "Medium", "Hard"]} />
-        <FilterSelect label="Status" value={status} onChange={setStatus} options={["core", "variant", "advanced"]} />
-        <FilterSelect label="Topic" value={topic} onChange={setTopic} options={topics} />
-      </section>
+          <FilterSelect label="Difficulty" value={difficulty} onChange={setDifficulty} options={["Easy", "Medium", "Hard"]} />
+          <FilterSelect label="Status" value={status} onChange={setStatus} options={["core", "variant", "advanced"]} />
+          <FilterSelect label="Topic" value={topic} onChange={setTopic} options={topics} />
+        </section>
 
-      {patterns.map((pattern) => {
-        const group = filtered.filter((problem) => problem.patternSlug === pattern.slug);
-        if (group.length === 0) return null;
-        return (
-          <section key={pattern.slug} className="mb-8">
-            <div className="mb-3 flex items-end justify-between gap-4">
-              <div>
-                <Link
-                  href={`/patterns/${pattern.slug}`}
-                  className="group inline-flex items-center gap-1.5 text-xl font-bold hover:text-mauve"
-                >
-                  {pattern.title}
-                  <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-                <p className="mt-1 max-w-2xl text-xs text-muted-foreground">{pattern.summary}</p>
-              </div>
-              <span className="font-mono text-xs text-muted-foreground">{group.length} slides</span>
-            </div>
-            <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
-              {group.map((problem) => (
-                <Link
-                  key={problem.slug}
-                  href={`/problems/${problem.slug}`}
-                  className="grid grid-cols-[3.2rem_1fr_auto] items-center gap-3 border-b border-border/60 px-3 py-2.5 last:border-0 hover:bg-muted/50"
-                >
-                  <span className="font-mono text-xs text-muted-foreground">#{problem.number}</span>
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">{problem.title}</div>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {problem.topics.map((item) => (
-                        <span key={item} className="text-[0.6rem] text-subtext0">
-                          {item}
-                        </span>
-                      ))}
+        <div className="space-y-3">
+          {patterns.map((pattern) => {
+            const group = filtered.filter((problem) => problem.patternSlug === pattern.slug);
+            if (group.length === 0) return null;
+            return (
+              <section key={pattern.slug} className="border bg-card">
+                <div className="flex items-start justify-between gap-3 border-b px-3 py-2">
+                  <div>
+                    <Link
+                      href={`/patterns/${pattern.slug}`}
+                      className="text-base font-semibold text-foreground underline-offset-4 hover:underline"
+                    >
+                      {pattern.title}
+                    </Link>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{pattern.summary}</p>
+                  </div>
+                  <span className="shrink-0 font-mono text-[0.65rem] text-muted-foreground">
+                    {group.length} problems
+                  </span>
+                </div>
+
+                {group.map((problem) => (
+                  <Link
+                    key={problem.slug}
+                    href={`/problems/${problem.slug}`}
+                    className="grid grid-cols-[2.8rem_1fr_auto] items-center gap-2 border-b px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                  >
+                    <span className="font-mono text-[0.68rem] text-muted-foreground">
+                      #{problem.number}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium">{problem.title}</div>
+                      <div className="truncate text-[0.62rem] text-muted-foreground">
+                        {problem.topics.join(" · ")}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="outline">{problem.difficulty}</Badge>
-                    <Badge variant="secondary">{problem.status}</Badge>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        );
-      })}
-
-      {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-12 text-center">
-          <SlidersHorizontal className="mx-auto mb-3 size-8 text-muted-foreground" />
-          <h2 className="font-semibold">No slides match these filters</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Clear a filter or try a broader search.</p>
+                    <div className="flex gap-1">
+                      <Badge variant="outline">{problem.difficulty}</Badge>
+                      <Badge variant="secondary">{problem.status}</Badge>
+                    </div>
+                  </Link>
+                ))}
+              </section>
+            );
+          })}
         </div>
-      ) : null}
-    </div>
+
+        {filtered.length === 0 ? (
+          <div className="border border-dashed p-8 text-center">
+            <h2 className="text-sm font-medium">No matching slides</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Clear a filter or broaden the search.</p>
+          </div>
+        ) : null}
+      </div>
+    </main>
   );
 }
 
@@ -140,19 +137,16 @@ function FilterSelect({
   options: string[];
 }) {
   return (
-    <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-9 min-w-28 bg-transparent text-xs font-medium outline-none"
-        aria-label={label}
-      >
-        <option>{all}</option>
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
-      </select>
-    </label>
+    <select
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className="h-8 min-w-28 border bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-ring"
+      aria-label={label}
+    >
+      <option>{all}</option>
+      {options.map((option) => (
+        <option key={option}>{option}</option>
+      ))}
+    </select>
   );
 }
