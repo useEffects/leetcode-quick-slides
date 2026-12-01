@@ -11,7 +11,7 @@ export function ArrayVisualizer({ step }: { step: WalkthroughStep }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center">
       <div
-        className="grid gap-1.5"
+        className="mx-auto grid w-full max-w-4xl gap-1.5"
         style={{ gridTemplateColumns: `repeat(${step.array.length}, minmax(0, 1fr))` }}
         aria-label={`Array state: ${step.array.join(", ")}`}
       >
@@ -27,7 +27,7 @@ export function ArrayVisualizer({ step }: { step: WalkthroughStep }) {
             >
               <div
                 className={cn(
-                  "relative grid aspect-square min-h-9 place-items-center rounded-lg border font-mono text-sm font-bold transition-colors sm:text-base",
+                  "relative grid aspect-square min-h-9 place-items-center rounded-lg border font-mono text-sm font-bold transition-colors sm:text-base md:text-2xl",
                   placed && "border-green/50 bg-green/12 text-green",
                   active && "border-peach bg-peach/15 text-peach ring-2 ring-peach/20",
                   !placed && !active && "border-surface1 bg-surface0/65",

@@ -19,6 +19,8 @@ The route is generated at `/patterns/<slug>`.
 3. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's `problemSlugs`.
 4. Write an original compact restatement; do not copy source-platform descriptions or editorials.
 5. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
+6. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.
+7. Explain both time and space bounds; do not provide complexity labels without the amortized/storage argument.
 
 The route is generated at `/problems/<slug>`.
 

@@ -96,6 +96,42 @@
     "Blind swapping on equality creates an infinite loop.",
     "Floyd's method is the correct non-mutating constant-space variant."
   ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Compare every pair until two equal values are found.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Track seen values in a hash set and stop when a value repeats.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "If mutation is allowed, place values and return the home collision; if read-only, use Floyd's cycle detection.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "n+1 entries are squeezed into n possible values.",
+      "A duplicate must collide with a value already at the same canonical home.",
+      "The no-mutation constraint decides between cyclic placement and Floyd."
+    ],
+    "alternatives": [
+      {
+        "name": "Floyd's cycle detection",
+        "verdict": "This is the best solution for the common read-only constraint; use cyclic placement only for the mutable variant shown here."
+      },
+      {
+        "name": "Sorting",
+        "verdict": "Either mutates the input or copies it, and costs O(n log n)."
+      },
+      {
+        "name": "Binary search on value counts",
+        "verdict": "Keeps O(1) space but costs O(n log n) time."
+      }
+    ]
+  },
   "interviewQuestions": [
     {
       "question": "Why is the collision value definitely the duplicate?",
@@ -113,6 +149,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "Every successful swap permanently fills one canonical home; there are only n homes before an equal-value collision ends the search."
+    "why": "Every successful swap permanently fills one canonical home; there are only n homes before an equal-value collision ends the search.",
+    "spaceWhy": "Only scalar loop state is added; the input array itself stores the placement state. This is exactly why the method mutates input."
   }
 }

@@ -106,6 +106,42 @@
     "Using the 1..n mapping v-1 returns the wrong home.",
     "Forgetting the all-matched answer n."
   ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Try every candidate from 0 through n and scan the array for it.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Put all values in a hash set, then return the first candidate not in the set.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Place each value v < n at index v; the first mismatch is missing.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "There are n slots but n+1 possible values.",
+      "Every value except n has an index with the same number.",
+      "A fully matched array means the only homeless value, n, is missing."
+    ],
+    "alternatives": [
+      {
+        "name": "XOR or arithmetic sum",
+        "verdict": "These are also optimal here and avoid mutation; cyclic placement is chosen to reuse the broader index-mapping pattern."
+      },
+      {
+        "name": "Sorting",
+        "verdict": "Finds the first gap, but costs O(n log n)."
+      },
+      {
+        "name": "Hash set",
+        "verdict": "Linear time, but violates the O(1) auxiliary-space target."
+      }
+    ]
+  },
   "interviewQuestions": [
     {
       "question": "Why is placement still O(n)?",
@@ -119,6 +155,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "A swap permanently places one value, so at most n swaps occur; i also advances at most n times, followed by one n-step scan."
+    "why": "A swap permanently places one value, so at most n swaps occur; i also advances at most n times, followed by one n-step scan.",
+    "spaceWhy": "The algorithm keeps only scalar indices and rearranges the given array in place."
   }
 }

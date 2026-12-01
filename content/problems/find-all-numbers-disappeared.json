@@ -116,6 +116,42 @@
     "Appending nums[i] instead of the expected value i+1.",
     "Stopping at the first mismatch."
   ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "For each candidate 1..n, scan the array and collect candidates that never appear.",
+      "time": "O(n²)",
+      "space": "O(1) auxiliary"
+    },
+    "better": {
+      "idea": "Store every seen value in a hash set, then scan 1..n for absent values.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Place values at index v-1; every mismatching home reveals one disappeared value.",
+      "time": "O(n)",
+      "space": "O(1) auxiliary"
+    },
+    "hints": [
+      "All values already lie in 1..n.",
+      "Duplicates occupy the homes that missing values should have used.",
+      "The output can be built from every broken index after placement."
+    ],
+    "alternatives": [
+      {
+        "name": "Sign marking",
+        "verdict": "Also O(n)/O(1) and valid; it is a problem-specific presence encoding rather than the reusable placement template."
+      },
+      {
+        "name": "XOR / sum",
+        "verdict": "Cannot recover an arbitrary set of missing values when duplicates also exist."
+      },
+      {
+        "name": "Sorting",
+        "verdict": "Works, but adds an O(n log n) comparison-sort cost."
+      }
+    ]
+  },
   "interviewQuestions": [
     {
       "question": "Why can repeated swapping not become O(n²)?",
@@ -129,6 +165,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1) auxiliary",
-    "why": "At most n homes can be newly filled, i advances at most n times, and the final scan is n; the output list is excluded from auxiliary space."
+    "why": "At most n homes can be newly filled, i advances at most n times, and the final scan is n; the output list is excluded from auxiliary space.",
+    "spaceWhy": "Placement uses only scalar indices. The returned missing-values list is required output, so it is not counted as auxiliary space."
   }
 }

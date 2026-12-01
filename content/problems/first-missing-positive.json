@@ -107,6 +107,42 @@
     "Forgetting the n+1 fallback.",
     "Incrementing immediately after a valid swap."
   ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Test 1, then 2, then 3…; scan the entire array for each candidate until one is absent.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Insert positive values into a hash set, then scan candidates from 1 upward.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Place only values 1..n at index v-1; the first broken home is the smallest missing positive.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "With n elements, the answer must lie in 1..n+1.",
+      "Values outside 1..n cannot affect which of those first n candidates is missing.",
+      "Each useful value can use its own index as a presence marker."
+    ],
+    "alternatives": [
+      {
+        "name": "Sorting",
+        "verdict": "Makes the scan easy, but costs O(n log n)."
+      },
+      {
+        "name": "Hash set / boolean array",
+        "verdict": "Achieves linear time but violates the constant-extra-space requirement."
+      },
+      {
+        "name": "Sign marking",
+        "verdict": "Can also reach O(n)/O(1); it needs careful normalization and is another form of in-place index encoding."
+      }
+    ]
+  },
   "interviewQuestions": [
     {
       "question": "Why may we ignore values outside 1..n?",
@@ -124,6 +160,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "Each useful value can fill a home once, giving at most n successful swaps; ignored values cause advances, then one final linear scan."
+    "why": "Each useful value can fill a home once, giving at most n successful swaps; ignored values cause advances, then one final linear scan.",
+    "spaceWhy": "The array doubles as the presence table. Only scalar indices are extra, regardless of input size."
   }
 }

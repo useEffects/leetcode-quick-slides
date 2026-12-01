@@ -85,6 +85,42 @@
     "Returning the mismatch index instead of i+1.",
     "Swapping equal duplicates forever."
   ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Count each candidate 1..n by rescanning the array; count 0 is missing and count 2 is duplicate.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Build a frequency array or map, then read the zero-count and two-count values.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Place each value at index v-1; the sole mismatch stores the duplicate and names the missing value.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "Every expected value has exactly one canonical home.",
+      "One duplicate must physically occupy the missing value's home.",
+      "The final mismatch reveals both actual and expected values."
+    ],
+    "alternatives": [
+      {
+        "name": "Math / XOR equations",
+        "verdict": "Can be made optimal, but is easier to derive incorrectly and does not expose the reusable placement invariant."
+      },
+      {
+        "name": "Sorting",
+        "verdict": "Works by adjacent comparison, but costs O(n log n)."
+      },
+      {
+        "name": "Frequency map",
+        "verdict": "Simple O(n) time, but spends O(n) extra space."
+      }
+    ]
+  },
   "interviewQuestions": [
     {
       "question": "How does one mismatch reveal both answers?",
@@ -98,6 +134,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "At most n successful home-filling swaps and n advances occur, followed by one n-step mismatch scan."
+    "why": "At most n successful home-filling swaps and n advances occur, followed by one n-step mismatch scan.",
+    "spaceWhy": "Only i, v, and home are stored while the input array is rearranged in place."
   }
 }

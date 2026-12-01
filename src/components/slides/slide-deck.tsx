@@ -6,51 +6,21 @@ import { useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
+  BrainCircuit,
   Braces,
-  CheckCircle2,
   Clock3,
-  Route,
-  ScanSearch,
-  Sparkles,
+  MessageSquareQuote,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { PatternContent, ProblemContent, SlideContent } from "@/lib/content/schema";
-import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
-import { MappingFlow } from "./mapping-flow";
 import { MathBlock } from "./math-block";
 import { RevisionControls } from "./revision-controls";
 import { SlidePanel } from "./slide-panel";
 import { TemplateFlow } from "./template-flow";
 import { WalkthroughCard } from "./walkthrough-card";
 
-function CompactList({
-  items,
-  ordered = false,
-  accent = false,
-}: {
-  items: string[];
-  ordered?: boolean;
-  accent?: boolean;
-}) {
-  return (
-    <ol className="space-y-1.5">
-      {items.map((item, index) => (
-        <li key={item} className="flex gap-2 text-[0.7rem] leading-snug text-subtext1">
-          <span
-            className={cn(
-              "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full font-mono text-[0.55rem] font-bold",
-              accent ? "bg-mauve/15 text-mauve" : "bg-surface1 text-subtext0",
-            )}
-          >
-            {ordered ? index + 1 : "•"}
-          </span>
-          <span>{item}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+type SlideTab = "walkthrough" | "approaches" | "thought" | "interview";
 
 function ProblemSwitcher({
   pattern,
@@ -86,41 +56,59 @@ function ProblemSwitcher({
   );
 }
 
-function TemplateCode({ content }: { content: SlideContent }) {
-  const lines = content.template.code.split("\n");
+function ThoughtRow({
+  number,
+  comment,
+  children,
+}: {
+  number: number;
+  comment: string;
+  children: React.ReactNode;
+}) {
   return (
-    <SlidePanel title="Annotated template" eyebrow="follow the arrows" className="flex min-h-0 flex-col">
+    <div className="grid grid-cols-[1.6rem_1fr] gap-2 rounded-lg border border-surface1/70 bg-surface0/45 p-2">
+      <span className="grid size-6 place-items-center rounded-md bg-mauve/15 font-mono text-[0.62rem] font-bold text-mauve">
+        {number}
+      </span>
+      <div className="min-w-0">
+        <p className="font-mono text-[0.62rem] font-semibold text-green">{`// ${comment}`}</p>
+        <div className="mt-1 text-[0.68rem] leading-snug text-subtext1">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function ThoughtProcessPanel({ content }: { content: SlideContent }) {
+  return (
+    <SlidePanel
+      title="Thought-process template"
+      eyebrow="say this while coding"
+      className="flex min-h-0 flex-col"
+    >
+      {content.kind === "problem" && content.caveat ? (
+        <div className="mb-2 flex gap-1.5 rounded-lg border border-yellow/30 bg-yellow/8 p-2 text-[0.62rem] leading-snug text-yellow">
+          <AlertTriangle className="mt-0.5 size-3 shrink-0" />
+          {content.caveat}
+        </div>
+      ) : null}
+
       <TemplateFlow />
-      <ol className="mt-2 min-h-0 flex-1 overflow-auto rounded-lg bg-crust/85 py-2 font-mono text-[0.58rem] leading-[1.38]">
-        {lines.map((line, index) => {
-          const comment = line.trim().startsWith("#");
-          return (
-            <li key={`${index}-${line}`} className="grid grid-cols-[1.75rem_1fr] px-2">
-              <span className="select-none text-right text-overlay0">{index + 1}</span>
-              <code className={cn("whitespace-pre pl-2 text-subtext1", comment && "text-green")}>
-                {line || " "}
-              </code>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="mt-2 grid grid-cols-2 gap-1">
-        {content.template.rules.map((rule) => (
-          <span
-            key={rule}
-            className="rounded-md border border-teal/25 bg-teal/8 px-1.5 py-0.5 text-[0.55rem] font-medium leading-tight text-teal"
-          >
-            {rule}
-          </span>
-        ))}
-        {content.pitfalls.map((pitfall) => (
-          <span
-            key={pitfall}
-            className="rounded-md border border-red/20 bg-red/8 px-1.5 py-0.5 text-[0.55rem] font-medium leading-tight text-red"
-          >
-            Don&apos;t: {pitfall}
-          </span>
-        ))}
+
+      <div className="mt-2 grid min-h-0 gap-1.5 overflow-auto">
+        <ThoughtRow number={1} comment="Decide which values can own an index.">
+          {content.apply[0]}
+        </ThoughtRow>
+        <ThoughtRow number={2} comment="Write the value → home mapping before the loop.">
+          <div className="text-center text-mauve">
+            <MathBlock math={content.invariant.formula} />
+          </div>
+        </ThoughtRow>
+        <ThoughtRow number={3} comment="Swap only when it creates progress.">
+          {content.template.rules.join(" ")}
+        </ThoughtRow>
+        <ThoughtRow number={4} comment="After placement, read the broken home.">
+          {content.finalScan.join(" ")}
+        </ThoughtRow>
       </div>
     </SlidePanel>
   );
@@ -128,15 +116,15 @@ function TemplateCode({ content }: { content: SlideContent }) {
 
 function InterviewPanel({ content }: { content: SlideContent }) {
   return (
-    <SlidePanel title="Interviewer asks" eyebrow="answer in one breath">
-      <div className="space-y-1.5">
+    <SlidePanel title="Interviewer questions" eyebrow="answer in one breath">
+      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {content.interviewQuestions.map((item) => (
-          <div key={item.question} className="grid grid-cols-[auto_1fr] gap-1.5 text-[0.62rem] leading-snug">
-            <span className="font-bold text-yellow">Q</span>
-            <div>
-              <strong className="text-text">{item.question}</strong>
-              <p className="text-subtext0">{item.answer}</p>
-            </div>
+          <div key={item.question} className="rounded-lg bg-surface0/50 p-2">
+            <p className="flex gap-1.5 text-[0.66rem] font-bold leading-snug text-text">
+              <MessageSquareQuote className="mt-0.5 size-3 shrink-0 text-yellow" />
+              {item.question}
+            </p>
+            <p className="mt-1 text-[0.62rem] leading-snug text-subtext0">{item.answer}</p>
           </div>
         ))}
       </div>
@@ -144,82 +132,161 @@ function InterviewPanel({ content }: { content: SlideContent }) {
   );
 }
 
-type MobileTab = "core" | "visual" | "template";
+function ComplexityPanel({ content }: { content: SlideContent }) {
+  return (
+    <SlidePanel title="Complexity" eyebrow="explain, don't just state">
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="rounded-lg border border-green/25 bg-green/8 p-2.5">
+          <div className="flex items-center gap-2">
+            <Clock3 className="size-4 text-green" />
+            <span className="font-mono text-lg font-bold text-green">
+              Time {content.complexity.time}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[0.64rem] leading-snug text-subtext1">
+            {content.complexity.why}
+          </p>
+        </div>
+        <div className="rounded-lg border border-lavender/25 bg-lavender/8 p-2.5">
+          <div className="flex items-center gap-2">
+            <Braces className="size-4 text-lavender" />
+            <span className="font-mono text-lg font-bold text-lavender">
+              Space {content.complexity.space}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[0.64rem] leading-snug text-subtext1">
+            {content.complexity.spaceWhy}
+          </p>
+        </div>
+      </div>
+    </SlidePanel>
+  );
+}
 
-function MobileSlide({
-  content,
-  activeTab,
+function ApproachCard({
+  step,
+  title,
+  approach,
+  tone,
 }: {
-  content: SlideContent;
-  activeTab: MobileTab;
+  step: string;
+  title: string;
+  approach: { idea: string; time: string; space: string };
+  tone: "red" | "yellow" | "green";
 }) {
-  if (activeTab === "visual") {
-    return (
-      <div className="grid gap-2.5 lg:hidden">
-        <WalkthroughCard caption={content.walkthrough.caption} steps={content.walkthrough.steps} />
-        <SlidePanel title="Apply → answer">
-          <div className="grid grid-cols-2 gap-3">
-            <CompactList items={content.apply} ordered />
-            <CompactList items={content.finalScan} />
-          </div>
-        </SlidePanel>
-      </div>
-    );
-  }
-
-  if (activeTab === "template") {
-    return (
-      <div className="grid gap-2.5 lg:hidden">
-        <TemplateCode content={content} />
-        <InterviewPanel content={content} />
-        <SlidePanel title="Why the cost holds">
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 rounded-lg bg-green/10 px-3 py-2 font-mono text-lg font-bold text-green">
-              {content.complexity.time}
-            </div>
-            <p className="text-xs leading-snug text-subtext1">
-              {content.complexity.why}
-            </p>
-          </div>
-        </SlidePanel>
-      </div>
-    );
-  }
+  const toneClass = {
+    red: "border-red/25 bg-red/8 text-red",
+    yellow: "border-yellow/25 bg-yellow/8 text-yellow",
+    green: "border-green/25 bg-green/8 text-green",
+  }[tone];
 
   return (
-    <div className="grid gap-2.5 lg:hidden">
-      <SlidePanel title="Core idea" eyebrow="recognize → place → scan">
-        <p className="text-sm font-semibold leading-snug text-text">{content.question}</p>
-        <div className="mt-3">
-          <CompactList items={content.target} ordered accent />
+    <div className={cn("rounded-xl border p-2.5", toneClass)}>
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <span className="font-mono text-[0.58rem] font-bold uppercase tracking-[0.16em] opacity-80">
+            {step}
+          </span>
+          <h3 className="text-[0.8rem] font-bold">{title}</h3>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1">
-          {content.signals.map((signal) => (
-            <span
-              key={signal}
-              className="rounded-md border border-blue/25 bg-blue/8 px-1.5 py-0.5 text-[0.6rem] text-blue"
-            >
-              {signal}
-            </span>
-          ))}
+        <div className="text-right font-mono text-[0.65rem] font-bold">
+          <div>{approach.time}</div>
+          <div>{approach.space}</div>
         </div>
-      </SlidePanel>
-      <SlidePanel title="Invariant" eyebrow="the one fact to keep">
-        <p className="text-xs leading-snug text-subtext1">{content.invariant.statement}</p>
-        <div className="my-1 text-center text-sm text-mauve">
-          <MathBlock math={content.invariant.formula} />
+      </div>
+      <p className="mt-1.5 text-[0.63rem] leading-snug text-subtext1">{approach.idea}</p>
+    </div>
+  );
+}
+
+function ApproachLadderPanel({ content }: { content: SlideContent }) {
+  return (
+    <SlidePanel title="Approach ladder" eyebrow="baseline → constraint-matched">
+      <div className="grid gap-2 md:grid-cols-3">
+        <ApproachCard
+          step="01"
+          title="Brute force"
+          approach={content.approaches.bruteForce}
+          tone="red"
+        />
+        <ApproachCard
+          step="02"
+          title="Better baseline"
+          approach={content.approaches.better}
+          tone="yellow"
+        />
+        <ApproachCard
+          step="03"
+          title="Best fit"
+          approach={content.approaches.optimal}
+          tone="green"
+        />
+      </div>
+
+      <div className="mt-2 grid gap-2 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="rounded-xl border border-blue/25 bg-blue/8 p-2.5">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold text-blue">
+            <BrainCircuit className="size-3.5" />
+            How do I guess this?
+          </h3>
+          <ol className="mt-2 space-y-1.5">
+            {content.approaches.hints.map((hint, index) => (
+              <li key={hint} className="flex gap-2 text-[0.67rem] leading-snug text-subtext1">
+                <span className="font-mono font-bold text-blue">{index + 1}.</span>
+                {hint}
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="grid grid-cols-3 gap-1">
-          {content.invariant.mapping.map((item) => (
-            <div key={item.label} className="rounded-lg bg-surface0/70 p-2 text-center">
-              <div className="text-[0.58rem] font-bold uppercase tracking-wide text-mauve">
-                {item.label}
+
+        <div className="rounded-xl border border-surface1 bg-surface0/45 p-2.5">
+          <h3 className="text-xs font-bold text-text">Why not the other tools?</h3>
+          <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+            {content.approaches.alternatives.map((alternative) => (
+              <div key={alternative.name} className="rounded-lg bg-crust/55 p-1.5">
+                <strong className="text-[0.66rem] text-mauve">{alternative.name}</strong>
+                <p className="mt-0.5 text-[0.61rem] leading-snug text-subtext0">
+                  {alternative.verdict}
+                </p>
               </div>
-              <div className="mt-1 font-mono text-[0.62rem] text-subtext1">{item.value}</div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </SlidePanel>
+      </div>
+    </SlidePanel>
+  );
+}
+
+function SlideTabs({
+  active,
+  onChange,
+}: {
+  active: SlideTab;
+  onChange: (tab: SlideTab) => void;
+}) {
+  const labels: Record<SlideTab, string> = {
+    walkthrough: "Walkthrough",
+    approaches: "Approaches",
+    thought: "Thought process",
+    interview: "Q&A + cost",
+  };
+
+  return (
+    <div className="grid grid-cols-4 gap-1 rounded-xl border border-border/70 bg-card/70 p-1">
+      {(Object.keys(labels) as SlideTab[]).map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          onClick={() => onChange(tab)}
+          className={cn(
+            "rounded-lg px-1 py-2 text-[0.62rem] font-bold uppercase tracking-[0.08em] transition",
+            active === tab ? "bg-mauve text-crust" : "text-subtext0 hover:bg-surface0",
+          )}
+          aria-pressed={active === tab}
+        >
+          {labels[tab]}
+        </button>
+      ))}
     </div>
   );
 }
@@ -234,8 +301,7 @@ export function SlideDeck({
   problems: ProblemContent[];
 }) {
   const isProblem = content.kind === "problem";
-  const [mobileTab, setMobileTab] = useState<MobileTab>("visual");
-  const isCompact = useMediaQuery("(max-width: 1023px)");
+  const [activeTab, setActiveTab] = useState<SlideTab>("walkthrough");
 
   return (
     <main className="slide-screen mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-2.5 px-2.5 py-2.5 md:px-4">
@@ -269,120 +335,23 @@ export function SlideDeck({
         </div>
       </header>
 
-      {isProblem && content.caveat ? (
-        <div className="flex shrink-0 items-start gap-2 rounded-lg border border-yellow/35 bg-yellow/8 px-3 py-1.5 text-[0.68rem] leading-snug text-yellow">
-          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <span>{content.caveat}</span>
-        </div>
-      ) : null}
-
-      {isCompact ? (
-        <>
-          <div className="grid grid-cols-3 gap-1 rounded-xl border border-border/70 bg-card/70 p-1">
-            {(["core", "visual", "template"] as MobileTab[]).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setMobileTab(tab)}
-                className={cn(
-                  "rounded-lg px-2 py-2 text-[0.68rem] font-bold uppercase tracking-[0.12em] transition",
-                  mobileTab === tab ? "bg-mauve text-crust" : "text-subtext0 hover:bg-surface0",
-                )}
-                aria-pressed={mobileTab === tab}
-              >
-                {tab === "visual" ? "Walkthrough" : tab}
-              </button>
-            ))}
+      <SlideTabs active={activeTab} onChange={setActiveTab} />
+      <div className="min-h-0 flex-1 [&>section]:h-full">
+        {activeTab === "walkthrough" ? (
+          <WalkthroughCard caption={content.walkthrough.caption} steps={content.walkthrough.steps} />
+        ) : null}
+        {activeTab === "approaches" ? <ApproachLadderPanel content={content} /> : null}
+        {activeTab === "thought" ? <ThoughtProcessPanel content={content} /> : null}
+        {activeTab === "interview" ? (
+          <div className="grid gap-2.5 lg:grid-cols-[1.15fr_0.85fr]">
+            <InterviewPanel content={content} />
+            <ComplexityPanel content={content} />
           </div>
-          <MobileSlide content={content} activeTab={mobileTab} />
-        </>
-      ) : (
-        <>
-      <div className="slide-main-grid grid min-h-0 flex-1 gap-2.5 lg:grid-cols-[0.86fr_1.42fr_1.08fr]">
-        <div className="grid min-h-0 gap-2.5 lg:grid-rows-[auto_1fr_auto]">
-          <SlidePanel title="Question" eyebrow="recognize">
-            <p className="text-sm font-semibold leading-snug text-text">{content.question}</p>
-          </SlidePanel>
-
-          <SlidePanel title="Target transformation" eyebrow="make this true">
-            <CompactList items={content.target} ordered accent />
-          </SlidePanel>
-
-          <SlidePanel title="Use when" eyebrow={`${content.signals.length} signals`}>
-            <div className="flex flex-wrap gap-1.5">
-              {content.signals.map((signal) => (
-                <span
-                  key={signal}
-                  className="rounded-md border border-blue/25 bg-blue/8 px-2 py-1 text-[0.62rem] leading-tight text-blue"
-                >
-                  {signal}
-                </span>
-              ))}
-            </div>
-          </SlidePanel>
-        </div>
-
-        <WalkthroughCard
-          caption={content.walkthrough.caption}
-          steps={content.walkthrough.steps}
-        />
-
-        <div className="grid min-h-0 gap-2.5 lg:grid-rows-[minmax(13rem,0.9fr)_minmax(15rem,1.1fr)]">
-          <SlidePanel title="Invariant + mapping" eyebrow="why it works" className="flex min-h-0 flex-col">
-            <p className="text-[0.7rem] leading-snug text-subtext1">{content.invariant.statement}</p>
-            <div className="my-1 overflow-x-auto text-center text-sm text-mauve">
-              <MathBlock math={content.invariant.formula} />
-            </div>
-            <MappingFlow mapping={content.invariant.mapping} />
-          </SlidePanel>
-          <TemplateCode content={content} />
-        </div>
+        ) : null}
       </div>
-
-      <div className="slide-footer-grid grid shrink-0 gap-2.5 lg:grid-cols-[1.2fr_1fr_0.72fr]">
-        <SlidePanel title="Apply → derive" eyebrow="placement then scan">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <div className="mb-1 flex items-center gap-1 text-[0.63rem] font-bold text-green">
-                <Route className="size-3" /> Apply template
-              </div>
-              <CompactList items={content.apply} ordered />
-            </div>
-            <div>
-              <div className="mb-1 flex items-center gap-1 text-[0.63rem] font-bold text-sapphire">
-                <ScanSearch className="size-3" /> Read result
-              </div>
-              <CompactList items={content.finalScan} />
-            </div>
-          </div>
-        </SlidePanel>
-
-        <InterviewPanel content={content} />
-
-        <SlidePanel title="Cost" eyebrow="amortized">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-green/8 p-2">
-              <Clock3 className="mb-1 size-3.5 text-green" />
-              <div className="font-mono text-sm font-bold text-green">{content.complexity.time}</div>
-              <div className="text-[0.58rem] text-subtext0">time</div>
-            </div>
-            <div className="rounded-lg bg-lavender/8 p-2">
-              <Braces className="mb-1 size-3.5 text-lavender" />
-              <div className="font-mono text-sm font-bold text-lavender">{content.complexity.space}</div>
-              <div className="text-[0.58rem] text-subtext0">space</div>
-            </div>
-          </div>
-          <p className="mt-1.5 flex gap-1 text-[0.6rem] leading-snug text-subtext0">
-            <Sparkles className="mt-0.5 size-3 shrink-0 text-yellow" />
-            {content.complexity.why}
-          </p>
-        </SlidePanel>
-      </div>
-        </>
-      )}
 
       <p className="sr-only">
-        <CheckCircle2 /> Slide content complete.
+        <BrainCircuit /> Quick revision slide ready.
       </p>
     </main>
   );

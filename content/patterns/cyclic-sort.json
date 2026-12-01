@@ -102,6 +102,43 @@
     "Using a value as an index before checking its range.",
     "Applying the pattern when mutation is forbidden."
   ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "For every expected value, scan the whole array to see whether it is present or repeated.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Record seen values in a hash set, then query the missing or duplicate values directly.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use the array as the lookup table: place each value at its mapped index, then inspect broken homes.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "Values come from a compact 0..n or 1..n range.",
+      "Each useful value naturally names one array index.",
+      "The prompt rewards constant auxiliary space and permits mutation.",
+      "After normalization, the answer is visible as an index/value mismatch."
+    ],
+    "alternatives": [
+      {
+        "name": "Sorting",
+        "verdict": "General, but O(n log n) and often mutates without exploiting the compact range."
+      },
+      {
+        "name": "Hash set / frequency map",
+        "verdict": "Linear and simple, but spends O(n) extra space instead of encoding state in the array."
+      },
+      {
+        "name": "Sum / XOR",
+        "verdict": "Excellent for narrow single-missing cases, but does not generalize to duplicates plus multiple gaps."
+      }
+    ]
+  },
   "interviewQuestions": [
     {
       "question": "Why is this O(n) if one index can trigger many swaps?",
@@ -119,6 +156,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "The loop may revisit i, but every successful swap permanently fills a home. There are at most n such placements plus n index advances and one n-step scan, so the total is O(n)."
+    "why": "The loop may revisit i, but every successful swap permanently fills a home. There are at most n such placements plus n index advances and one n-step scan, so the total is O(n).",
+    "spaceWhy": "Only i, v, home, and a few flags are stored. Values swap inside the input array; no hash set or second array is allocated."
   }
 }

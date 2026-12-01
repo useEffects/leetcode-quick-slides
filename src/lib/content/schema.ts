@@ -43,6 +43,30 @@ const slideSchema = z.object({
   apply: z.array(z.string().min(1)).min(2),
   finalScan: z.array(z.string().min(1)).min(1),
   pitfalls: z.array(z.string().min(1)).min(2),
+  approaches: z.object({
+    bruteForce: z.object({
+      idea: z.string().min(1),
+      time: z.string().min(1),
+      space: z.string().min(1),
+    }),
+    better: z.object({
+      idea: z.string().min(1),
+      time: z.string().min(1),
+      space: z.string().min(1),
+    }),
+    optimal: z.object({
+      idea: z.string().min(1),
+      time: z.string().min(1),
+      space: z.string().min(1),
+    }),
+    hints: z.array(z.string().min(1)).min(2),
+    alternatives: z.array(
+      z.object({
+        name: z.string().min(1),
+        verdict: z.string().min(1),
+      }),
+    ).min(2),
+  }),
   interviewQuestions: z.array(
     z.object({
       question: z.string().min(1),
@@ -53,6 +77,7 @@ const slideSchema = z.object({
     time: z.string().min(1),
     space: z.string().min(1),
     why: z.string().min(1),
+    spaceWhy: z.string().min(1),
   }),
 });
 

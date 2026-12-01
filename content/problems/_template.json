@@ -49,6 +49,16 @@
   "apply": ["Application step one.", "Application step two."],
   "finalScan": ["Describe the result derivation."],
   "pitfalls": ["Pitfall one.", "Pitfall two."],
+  "approaches": {
+    "bruteForce": { "idea": "Baseline idea.", "time": "O(n²)", "space": "O(1)" },
+    "better": { "idea": "Improved baseline.", "time": "O(n)", "space": "O(n)" },
+    "optimal": { "idea": "Constraint-matched solution.", "time": "O(n)", "space": "O(1)" },
+    "hints": ["Constraint hint one.", "Constraint hint two."],
+    "alternatives": [
+      { "name": "Alternative one", "verdict": "Why it loses under these constraints." },
+      { "name": "Alternative two", "verdict": "When it is still valid." }
+    ]
+  },
   "interviewQuestions": [
     { "question": "Why is this complexity bound valid?", "answer": "Give the amortized proof." },
     { "question": "What invariant makes the scan correct?", "answer": "Answer in one sentence." }
@@ -56,6 +66,7 @@
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "Explain the bound."
+    "why": "Explain the time bound.",
+    "spaceWhy": "Explain exactly what storage is and is not counted."
   }
 }
