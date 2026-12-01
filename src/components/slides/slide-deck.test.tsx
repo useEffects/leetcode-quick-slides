@@ -51,7 +51,10 @@ describe("SlideDeck", () => {
     const token = document.querySelector<HTMLElement>(".shiki-token");
     expect(token?.style.getPropertyValue("--shiki-light")).toBe("#4c4f69");
     expect(token?.style.getPropertyValue("--shiki-dark")).toBe("#cdd6f4");
+    expect(token?.style.fontFamily).toBe("inherit");
     expect(token?.style.fontStyle).toBe("normal");
-    expect(document.querySelector(".code-surface")).toBeInTheDocument();
+    const codeSurface = document.querySelector<HTMLElement>(".code-surface");
+    expect(codeSurface?.style.fontFamily).toContain("Cascadia Code Variable");
+    expect(codeSurface?.querySelector("code")?.style.fontFamily).toBe("inherit");
   });
 });

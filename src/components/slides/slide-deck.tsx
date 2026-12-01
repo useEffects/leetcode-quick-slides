@@ -12,12 +12,18 @@ type TokenStyle = CSSProperties & {
   "--shiki-dark": string;
 };
 
+const CODE_FONT_FAMILY =
+  '"Cascadia Code Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
 function getTokenStyle(token: HighlightedToken): TokenStyle {
   const fontStyle = token.dark.fontStyle ?? token.light.fontStyle ?? 0;
   return {
     "--shiki-light": token.light.color ?? "var(--foreground)",
     "--shiki-dark": token.dark.color ?? "var(--foreground)",
+    fontFamily: "inherit",
     fontStyle: "normal",
+    fontVariantLigatures: "inherit",
+    fontFeatureSettings: "inherit",
     fontWeight: fontStyle & 2 ? 700 : undefined,
     textDecoration: fontStyle & 4 ? "underline" : undefined,
   };
@@ -41,8 +47,7 @@ function CommentedCode({
       <ol
         className="code-surface min-h-0 flex-1 overflow-auto bg-muted/40 py-2 text-[0.6rem] leading-[1.42]"
         style={{
-          fontFamily:
-            '"Cascadia Code Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          fontFamily: CODE_FONT_FAMILY,
           fontStyle: "normal",
           fontVariantLigatures: "common-ligatures contextual discretionary-ligatures",
           fontVariantNumeric: "tabular-nums",
@@ -51,8 +56,21 @@ function CommentedCode({
       >
         {highlightedCode.map((line, index) => (
             <li key={index} className="grid grid-cols-[1.8rem_1fr] px-2">
-              <span className="select-none text-right text-muted-foreground">{index + 1}</span>
-              <code className="min-w-0 whitespace-pre pl-2">
+              <span
+                className="select-none text-right text-muted-foreground"
+                style={{ fontFamily: "inherit" }}
+              >
+                {index + 1}
+              </span>
+              <code
+                className="min-w-0 whitespace-pre pl-2"
+                style={{
+                  fontFamily: "inherit",
+                  fontStyle: "normal",
+                  fontVariantLigatures: "inherit",
+                  fontFeatureSettings: "inherit",
+                }}
+              >
                 {line.length === 0 ? "\u00a0" : line.map((token, tokenIndex) => (
                   <span
                     key={`${tokenIndex}-${token.content}`}
