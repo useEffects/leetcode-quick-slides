@@ -9,7 +9,7 @@
   "topics": ["arrays", "0-to-n", "missing"],
   "question": "An array contains n distinct values chosen from 0..n. Which one value is absent?",
   "target": [
-    "Treat value v < n as belonging at index v.",
+    "Treat nums[i] < n as belonging at correct_index = nums[i].",
     "Ignore n because the array has no index n.",
     "Place every other value at its matching index.",
     "Return the first mismatching index; return n if none mismatch."
@@ -22,18 +22,18 @@
   ],
   "invariant": {
     "statement": "Every settled index i either stores i or temporarily stores the sentinel value n.",
-    "formula": "\\text{home}(v)=v\\quad\\text{for }v<n",
+    "formula": "\\text{correct\\_index}=\\text{nums}[i]\\quad\\text{when nums}[i]<n",
     "mapping": [
       { "label": "value 0", "value": "index 0" },
-      { "label": "value n", "value": "no home" },
+      { "label": "nums[i] = n", "value": "no correct_index" },
       { "label": "answer", "value": "first nums[i] ≠ i" }
     ]
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i]\n            if nums[i] < n and nums[i] != nums[correct_index]:\n                nums[correct_index], nums[i] = nums[i], nums[correct_index]\n\n            else:\n                i += 1\n\n        for i in range(n):\n            if nums[i] != i:\n                return i\n\n        return n",
+    "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Values 0..n-1 belong at the index with the same value.\n            correct_index = nums[i]\n\n            # Value n is valid input but has no physical index.\n            if nums[i] < n and nums[i] != nums[correct_index]:\n                nums[correct_index], nums[i] = nums[i], nums[correct_index]\n\n                # Re-check i because a new value was swapped into this slot.\n            else:\n                i += 1\n\n        # The first broken index/value match is the missing number.\n        for i in range(n):\n            if nums[i] != i:\n                return i\n\n        # Every index matched, so the homeless value n is missing.\n        return n",
     "rules": [
-      "Only values below n have a physical home.",
+      "Only nums[i] < n has a physical correct_index.",
       "The mismatch index is the missing value.",
       "No mismatch means the absent value is n."
     ]
@@ -57,7 +57,7 @@
         "array": [4, 0, 3, 1],
         "activeIndices": [0, 1],
         "placedIndices": [],
-        "pointers": { "i": 1, "home": 0 },
+        "pointers": { "i": 1, "correct_index": 0 },
         "swap": [1, 0]
       },
       {
@@ -67,7 +67,7 @@
         "array": [0, 4, 3, 1],
         "activeIndices": [2, 3],
         "placedIndices": [0],
-        "pointers": { "i": 2, "home": 3 },
+        "pointers": { "i": 2, "correct_index": 3 },
         "swap": [2, 3]
       },
       {
@@ -77,7 +77,7 @@
         "array": [0, 4, 1, 3],
         "activeIndices": [1, 2],
         "placedIndices": [0, 3],
-        "pointers": { "i": 2, "home": 1 },
+        "pointers": { "i": 2, "correct_index": 1 },
         "swap": [2, 1]
       },
       {
@@ -93,7 +93,7 @@
     ]
   },
   "apply": [
-    "Use value-as-index directly; no -1 offset.",
+    "Set correct_index = nums[i] directly; no -1 offset.",
     "Exclude n from placement.",
     "Scan for nums[i] != i."
   ],
@@ -103,7 +103,7 @@
   ],
   "pitfalls": [
     "Indexing nums[n] is out of bounds.",
-    "Using the 1..n mapping v-1 returns the wrong home.",
+    "Using nums[i] - 1 computes the wrong correct_index for this 0..n range.",
     "Forgetting the all-matched answer n."
   ],
   "approaches": {
@@ -118,7 +118,7 @@
       "space": "O(n)"
     },
     "optimal": {
-      "idea": "Place each value v < n at index v; the first mismatch is missing.",
+      "idea": "Place each nums[i] < n at correct_index = nums[i]; the first mismatch is missing.",
       "time": "O(n)",
       "space": "O(1)"
     },
@@ -144,18 +144,18 @@
   },
   "interviewQuestions": [
     {
-      "question": "Why is placement still O(n)?",
-      "answer": "Every swap fixes one value at its final index. There are at most n fixes, at most n advances, then one linear scan."
+      "question": "Why is the while loop still O(n)?",
+      "answer": "Every swap fixes nums[i] at correct_index. There are at most n swaps, n increments of i, then one for-loop over range(n)."
     },
     {
       "question": "Why is n skipped?",
-      "answer": "The array has indices 0 through n-1, so value n is the single valid value without a physical home."
+      "answer": "nums has indices 0 through n-1, so nums[i] == n is valid input but cannot be used as correct_index."
     }
   ],
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "A swap permanently places one value, so at most n swaps occur; i also advances at most n times, followed by one n-step scan.",
-    "spaceWhy": "The algorithm keeps only scalar indices and rearranges the given array in place."
+    "why": "Each swap places nums[i] at correct_index. At most n swaps and n increments of i occur before range(n) scans once.",
+    "spaceWhy": "Only i, n, and correct_index are stored; nums is rearranged in place."
   }
 }

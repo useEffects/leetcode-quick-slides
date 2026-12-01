@@ -9,7 +9,7 @@
   "topics": ["arrays", "duplicate", "missing"],
   "question": "A 1..n set was corrupted: one value repeats and one vanishes. Recover both.",
   "target": [
-    "Place each value v at index v-1.",
+    "Place nums[i] at correct_index = nums[i] - 1.",
     "Stop a chain when an equal duplicate already owns the destination.",
     "Scan for the only mismatching index.",
     "The stored value is duplicate; the expected i+1 is missing."
@@ -21,21 +21,21 @@
     "Mutation is allowed"
   ],
   "invariant": {
-    "statement": "All homes settle except the missing value's home, which is occupied by the duplicate.",
+    "statement": "All indices settle except the missing i + 1 slot, which stores duplicate nums[i].",
     "formula": "[\\text{dup},\\text{miss}]=[\\text{nums}[i],i+1]",
     "mapping": [
-      { "label": "home", "value": "v - 1" },
+      { "label": "correct_index", "value": "nums[i] - 1" },
       { "label": "stored mismatch", "value": "duplicate" },
       { "label": "expected mismatch", "value": "missing" }
     ]
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def findErrorNums(self, nums: List[int]) -> List[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i] - 1\n            if nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            else:\n                i += 1\n\n        for i in range(n):\n            if nums[i] != i + 1:\n                return [nums[i], i + 1]",
+    "code": "class Solution:\n    def findErrorNums(self, nums: List[int]) -> List[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # nums[i] belongs at correct_index = nums[i] - 1.\n            correct_index = nums[i] - 1\n\n            # Equality means nums[i] is placed or blocked by its duplicate.\n            if nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Keep i fixed for the new nums[i].\n            else:\n                i += 1\n\n        # nums[i] is duplicate; expected i + 1 is missing.\n        for i in range(n):\n            if nums[i] != i + 1:\n                return [nums[i], i + 1]",
     "rules": [
       "Return [duplicate, missing] in that order.",
-      "The duplicate occupies the missing value's home.",
-      "Equality at home is a stop condition."
+      "Duplicate nums[i] occupies the index expected to contain i + 1.",
+      "nums[i] == nums[correct_index] is the stop condition."
     ]
   },
   "walkthrough": {
@@ -57,7 +57,7 @@
         "array": [1, 2, 2, 4],
         "activeIndices": [1, 2],
         "placedIndices": [0, 1, 3],
-        "pointers": { "i": 2, "home": 1 },
+        "pointers": { "i": 2, "correct_index": 1 },
         "note": "Advance without swapping."
       },
       {
@@ -78,7 +78,7 @@
     "Read actual then expected."
   ],
   "finalScan": [
-    "At mismatch i: duplicate = nums[i], missing = i+1."
+    "When nums[i] != i + 1: duplicate = nums[i], missing = i + 1."
   ],
   "pitfalls": [
     "Reversing the requested output order.",
@@ -97,13 +97,13 @@
       "space": "O(n)"
     },
     "optimal": {
-      "idea": "Place each value at index v-1; the sole mismatch stores the duplicate and names the missing value.",
+      "idea": "Place nums[i] at correct_index; the mismatch returns [nums[i], i + 1].",
       "time": "O(n)",
       "space": "O(1)"
     },
     "hints": [
-      "Every expected value has exactly one canonical home.",
-      "One duplicate must physically occupy the missing value's home.",
+      "Each expected i + 1 has exactly one index i.",
+      "Duplicate nums[i] occupies the missing i + 1 index.",
       "The final mismatch reveals both actual and expected values."
     ],
     "alternatives": [
@@ -123,18 +123,18 @@
   },
   "interviewQuestions": [
     {
-      "question": "How does one mismatch reveal both answers?",
-      "answer": "The value physically stored at the broken home is the duplicate; the value that home expected, i+1, is missing."
+      "question": "How does nums[i] != i + 1 reveal both answers?",
+      "answer": "nums[i] is the duplicate stored at the wrong index; i + 1 is the missing expected value."
     },
     {
       "question": "Why is the loop O(n), not O(n²)?",
-      "answer": "Each swap fills a new home permanently. At most n swaps and n advances occur before the one-pass scan."
+      "answer": "Each swap places nums[i] at correct_index. At most n swaps, n increments of i, and one range(n) scan occur."
     }
   ],
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "At most n successful home-filling swaps and n advances occur, followed by one n-step mismatch scan.",
-    "spaceWhy": "Only i, v, and home are stored while the input array is rearranged in place."
+    "why": "At most n swaps place nums[i] at correct_index, i increments at most n times, then range(n) scans once.",
+    "spaceWhy": "Only i, n, and correct_index are stored while nums is rearranged in place."
   }
 }

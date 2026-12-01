@@ -34,11 +34,11 @@ describe("SlideDeck", () => {
       screen.getByRole("heading", { name: /Find the Duplicate Number/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next step" })).toBeInTheDocument();
-    expect(screen.getByText("1 already home")).toBeInTheDocument();
+    expect(screen.getByText("nums[0] already placed")).toBeInTheDocument();
     expect(screen.getByText("Brute force")).toBeInTheDocument();
     expect(screen.getAllByText(/Floyd's cycle detection/).length).toBeGreaterThan(0);
     expect(screen.getByText(/mutates the array/i)).toBeInTheDocument();
-    expect(screen.getByText(/correct_index = nums\[i\] - 1/)).toBeInTheDocument();
+    expect(screen.getAllByText(/correct_index = nums\[i\] - 1/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Space O\(1\)/)).toBeInTheDocument();
   });
 });

@@ -9,8 +9,8 @@
   "topics": ["arrays", "1-to-n", "multiple-missing"],
   "question": "Values lie in 1..n, but repeats hide several values. Which values never appear?",
   "target": [
-    "Map value v to index v-1.",
-    "Place each value unless the same value already occupies its home.",
+    "Compute correct_index = nums[i] - 1.",
+    "Place nums[i] unless the same value already occupies nums[correct_index].",
     "After placement, scan every index.",
     "Each mismatch at i means i+1 disappeared."
   ],
@@ -21,19 +21,19 @@
     "Output storage does not count as auxiliary space"
   ],
   "invariant": {
-    "statement": "A settled value is either at index v-1 or blocked by an equal duplicate already there.",
-    "formula": "\\text{home}(v)=v-1",
+    "statement": "A settled nums[i] is either at correct_index or blocked by the same value at nums[correct_index].",
+    "formula": "\\text{correct\\_index}=\\text{nums}[i]-1",
     "mapping": [
       { "label": "index i", "value": "expects i + 1" },
-      { "label": "duplicate", "value": "same value at home" },
+      { "label": "duplicate", "value": "nums[i] == nums[correct_index]" },
       { "label": "mismatch", "value": "missing i + 1" }
     ]
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def findDisappearedNumbers(self, nums: list[int]) -> list[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            correct_index = nums[i] - 1\n            if 0 <= correct_index < n and nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            else:\n                i += 1\n\n        j = 0\n        for i in range(n):\n            if i != nums[i] - 1:\n                nums[j] = i + 1\n                j += 1\n\n        del nums[j:]\n        return nums",
+    "code": "class Solution:\n    def findDisappearedNumbers(self, nums: list[int]) -> list[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # nums[i] belongs at correct_index = nums[i] - 1.\n            correct_index = nums[i] - 1\n\n            # Do not swap when nums[correct_index] already equals nums[i].\n            if 0 <= correct_index < n and nums[i] != nums[correct_index]:\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Keep i fixed until the new nums[i] is settled.\n            else:\n                i += 1\n\n        # i != nums[i] - 1 means expected value i + 1 disappeared.\n        # Reuse nums itself as the output buffer to keep auxiliary space O(1).\n        j = 0\n        for i in range(n):\n            if i != nums[i] - 1:\n                nums[j] = i + 1\n                j += 1\n\n        del nums[j:]\n        return nums",
     "rules": [
-      "Equal-at-home means duplicate, so advance.",
+      "nums[i] == nums[correct_index] means duplicate, so increment i.",
       "Collect every mismatch, not just the first.",
       "Translate index i back to value i+1."
     ]
@@ -48,7 +48,7 @@
         "array": [4, 3, 2, 7, 8, 2, 3, 1],
         "activeIndices": [0, 3],
         "placedIndices": [],
-        "pointers": { "i": 0, "home": 3 },
+        "pointers": { "i": 0, "correct_index": 3 },
         "swap": [0, 3]
       },
       {
@@ -58,7 +58,7 @@
         "array": [7, 3, 2, 4, 8, 2, 3, 1],
         "activeIndices": [0, 6],
         "placedIndices": [3],
-        "pointers": { "i": 0, "home": 6 },
+        "pointers": { "i": 0, "correct_index": 6 },
         "swap": [0, 6]
       },
       {
@@ -68,27 +68,27 @@
         "array": [3, 3, 2, 4, 8, 2, 7, 1],
         "activeIndices": [0, 2],
         "placedIndices": [3, 6],
-        "pointers": { "i": 0, "home": 2 },
+        "pointers": { "i": 0, "correct_index": 2 },
         "swap": [0, 2]
       },
       {
         "id": "duplicate-three",
         "label": "Duplicate blocks",
-        "description": "After placing 2, the incoming 3 sees another 3 at home.",
+        "description": "After placing 2, nums[i] = 3 sees 3 at nums[correct_index].",
         "array": [3, 2, 3, 4, 8, 2, 7, 1],
         "activeIndices": [0, 2],
         "placedIndices": [1, 2, 3, 6],
-        "pointers": { "i": 0, "home": 2 },
+        "pointers": { "i": 0, "correct_index": 2 },
         "note": "Advance; swapping equal values would loop."
       },
       {
         "id": "place-eight",
         "label": "8 → index 7",
-        "description": "Later, index 4 sends 8 to its home.",
+        "description": "Later, i = 4 sends nums[i] = 8 to correct_index = 7.",
         "array": [3, 2, 3, 4, 8, 2, 7, 1],
         "activeIndices": [4, 7],
         "placedIndices": [1, 2, 3, 6],
-        "pointers": { "i": 4, "home": 7 },
+        "pointers": { "i": 4, "correct_index": 7 },
         "swap": [4, 7]
       },
       {
@@ -105,14 +105,14 @@
   },
   "apply": [
     "Use 1-based value to 0-based index mapping.",
-    "Let duplicate-at-home terminate a chain.",
+    "Let nums[i] == nums[correct_index] terminate a chain.",
     "Collect all broken homes."
   ],
   "finalScan": [
     "For each i where nums[i] != i+1, append i+1."
   ],
   "pitfalls": [
-    "Swapping when nums[i] == nums[home] never changes state.",
+    "Swapping when nums[i] == nums[correct_index] never changes nums.",
     "Appending nums[i] instead of the expected value i+1.",
     "Stopping at the first mismatch."
   ],
@@ -128,7 +128,7 @@
       "space": "O(n)"
     },
     "optimal": {
-      "idea": "Place values at index v-1; every mismatching home reveals one disappeared value.",
+      "idea": "Place nums[i] at correct_index = nums[i] - 1; each mismatching index reveals one disappeared value.",
       "time": "O(n)",
       "space": "O(1) auxiliary"
     },
@@ -155,17 +155,17 @@
   "interviewQuestions": [
     {
       "question": "Why can repeated swapping not become O(n²)?",
-      "answer": "A successful swap fills a previously unfilled home. Only n homes exist; duplicate collisions stop without swapping."
+      "answer": "Each swap places nums[i] at correct_index. Only n indices can be newly placed; duplicate equality increments i."
     },
     {
-      "question": "Why does mismatch i mean i+1 is missing?",
-      "answer": "After normalization, any present i+1 must occupy index i. If another value remains there, i+1 never existed."
+      "question": "Why does i != nums[i] - 1 mean i + 1 is missing?",
+      "answer": "After placement, present value i + 1 must make nums[i] == i + 1. Otherwise the code writes i + 1 to nums[j]."
     }
   ],
   "complexity": {
     "time": "O(n)",
     "space": "O(1) auxiliary",
-    "why": "At most n homes can be newly filled, i advances at most n times, and the final scan is n; the output list is excluded from auxiliary space.",
-    "spaceWhy": "Placement uses only scalar indices. The returned missing-values list is required output, so it is not counted as auxiliary space."
+    "why": "At most n swaps place nums[i] at correct_index, i increments at most n times, then range(n) scans once.",
+    "spaceWhy": "Only i, j, n, and correct_index are stored; nums itself is compacted into the output."
   }
 }

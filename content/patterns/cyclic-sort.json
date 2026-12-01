@@ -13,8 +13,8 @@
   ],
   "question": "Values come from a compact integer range. Can the array itself become the lookup table?",
   "target": [
-    "Define the home index for each valid value.",
-    "Swap a valid value toward its home until the current index is settled.",
+    "Define correct_index for each valid nums[i].",
+    "Swap nums[i] toward correct_index until index i is settled.",
     "Advance only when placed, duplicated, or outside the useful range.",
     "Scan the normalized array for the first broken index/value relationship."
   ],
@@ -25,25 +25,25 @@
     "Mutation is allowed or an explicit copy is acceptable"
   ],
   "invariant": {
-    "statement": "After index i is settled, nums[i] is at home, a duplicate of its home value, or irrelevant to the mapping.",
-    "formula": "\\text{home}(v)=v-\\text{offset}",
+    "statement": "After index i is settled, nums[i] is correctly placed, duplicated at correct_index, or outside the useful mapping.",
+    "formula": "\\text{correct\\_index}=\\text{nums}[i]-\\text{offset}",
     "mapping": [
       { "label": "range 0..n", "value": "offset = 0" },
       { "label": "range 1..n", "value": "offset = 1" },
-      { "label": "place", "value": "nums[home(v)] = v" }
+      { "label": "place", "value": "nums[correct_index] = nums[i]" }
     ]
   },
   "template": {
     "language": "python",
-    "code": "def cyclic_sort(nums):\n    i = 0\n    n = len(nums)\n\n    while i < n:\n        correct_index = nums[i] - 1\n        if (\n            0 <= correct_index < n\n            and nums[i] != nums[correct_index]\n        ):\n            nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n        else:\n            i += 1\n\n    return nums",
+    "code": "def cyclic_sort(nums):\n    i = 0\n    n = len(nums)\n\n    while i < n:\n        # For values 1..n, nums[i] belongs at nums[i] - 1.\n        correct_index = nums[i] - 1\n\n        if (\n            # Ignore nums[i] without a valid correct_index.\n            0 <= correct_index < n\n            # Equality means correct_index is filled or blocked by a duplicate.\n            and nums[i] != nums[correct_index]\n        ):\n            nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n            # Do not advance: the new nums[i] is still unprocessed.\n        else:\n            # nums[i] is placed, duplicated, or irrelevant.\n            i += 1\n\n    return nums",
     "rules": [
       "Do not increment i after a swap.",
-      "Guard the home index before reading it.",
-      "Duplicate-at-home is a settled state."
+      "Range-check correct_index before reading nums[correct_index].",
+      "nums[i] == nums[correct_index] is a settled duplicate state."
     ]
   },
   "walkthrough": {
-    "caption": "Normalize [3,1,5,4,2] using home(v)=v-1.",
+    "caption": "Normalize [3,1,5,4,2] using correct_index = nums[i] - 1.",
     "steps": [
       {
         "id": "send-three-home",
@@ -52,7 +52,7 @@
         "array": [3, 1, 5, 4, 2],
         "activeIndices": [0, 2],
         "placedIndices": [3],
-        "pointers": { "i": 0, "home": 2 },
+        "pointers": { "i": 0, "correct_index": 2 },
         "swap": [0, 2]
       },
       {
@@ -62,7 +62,7 @@
         "array": [5, 1, 3, 4, 2],
         "activeIndices": [0, 4],
         "placedIndices": [2, 3],
-        "pointers": { "i": 0, "home": 4 },
+        "pointers": { "i": 0, "correct_index": 4 },
         "swap": [0, 4]
       },
       {
@@ -72,7 +72,7 @@
         "array": [2, 1, 3, 4, 5],
         "activeIndices": [0, 1],
         "placedIndices": [2, 3, 4],
-        "pointers": { "i": 0, "home": 1 },
+        "pointers": { "i": 0, "correct_index": 1 },
         "swap": [0, 1]
       },
       {
@@ -88,18 +88,18 @@
     ]
   },
   "apply": [
-    "Choose offset from the promised range.",
-    "Decide which values are valid homes.",
+    "Choose the subtraction used to compute correct_index.",
+    "Decide which nums[i] values produce a valid correct_index.",
     "Use the same placement loop; customize only the final scan."
   ],
   "finalScan": [
-    "At index i, compare nums[i] with i + offset.",
+    "At index i, compare nums[i] with the expected i + offset.",
     "A mismatch exposes the missing value, duplicate, or first free positive."
   ],
   "pitfalls": [
     "Incrementing after a swap skips the incoming value.",
     "Swapping equal duplicates loops forever.",
-    "Using a value as an index before checking its range.",
+    "Reading nums[correct_index] before checking 0 <= correct_index < n.",
     "Applying the pattern when mutation is forbidden."
   ],
   "approaches": {
@@ -114,13 +114,13 @@
       "space": "O(n)"
     },
     "optimal": {
-      "idea": "Use the array as the lookup table: place each value at its mapped index, then inspect broken homes.",
+      "idea": "Use nums as the lookup table: move nums[i] to correct_index, then inspect mismatched indices.",
       "time": "O(n)",
       "space": "O(1)"
     },
     "hints": [
       "Values come from a compact 0..n or 1..n range.",
-      "Each useful value naturally names one array index.",
+      "Each nums[i] naturally computes one correct_index.",
       "The prompt rewards constant auxiliary space and permits mutation.",
       "After normalization, the answer is visible as an index/value mismatch."
     ],
@@ -141,22 +141,22 @@
   },
   "interviewQuestions": [
     {
-      "question": "Why is this O(n) if one index can trigger many swaps?",
-      "answer": "Charge each successful swap to the value it permanently places at home. At most n values can be placed, and i advances at most n times: at most 2n useful actions."
+      "question": "Why is this O(n) if one i can trigger many swaps?",
+      "answer": "Charge each swap to the nums[i] it permanently places at correct_index. At most n placements and n increments of i occur."
     },
     {
       "question": "Why do we keep i fixed after a swap?",
-      "answer": "The incoming value at i has not been classified yet; advancing could skip another required placement."
+      "answer": "The new nums[i] has not been checked yet; incrementing i could skip its correct_index placement."
     },
     {
       "question": "How do duplicates avoid an infinite loop?",
-      "answer": "If nums[i] already equals nums[home], the state cannot improve, so treat that collision as settled and advance."
+      "answer": "If nums[i] == nums[correct_index], swapping cannot change nums, so increment i."
     }
   ],
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "The loop may revisit i, but every successful swap permanently fills a home. There are at most n such placements plus n index advances and one n-step scan, so the total is O(n).",
-    "spaceWhy": "Only i, v, home, and a few flags are stored. Values swap inside the input array; no hash set or second array is allocated."
+    "why": "The loop may revisit i, but every swap permanently places nums[i] at correct_index. There are at most n placements, n increments of i, and one n-step scan.",
+    "spaceWhy": "Only i, n, and correct_index are stored; nums is rearranged in place."
   }
 }
