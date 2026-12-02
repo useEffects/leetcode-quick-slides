@@ -63,6 +63,33 @@ export function CatalogClient({
       );
     });
   }, [difficulty, problems, query]);
+  const sections = useMemo(() => {
+    const patternSections = patterns.map((pattern) => ({
+      key: pattern.slug,
+      order: pattern.sequenceOrder,
+      pattern,
+      title: pattern.title,
+      summary: pattern.summary,
+      problems: filtered.filter(
+        (problem) => problem.patternSlug === pattern.slug,
+      ),
+    }));
+    const standalone = filtered.filter((problem) => problem.patternSlug === null);
+
+    return [
+      ...patternSections,
+      ...(standalone.length > 0
+        ? [{
+            key: "standalone",
+            order: Math.min(...standalone.map((problem) => problem.sequenceOrder)),
+            pattern: null,
+            title: "Standalone",
+            summary: "Source-ordered array problems that do not need a reusable pattern template.",
+            problems: standalone,
+          }]
+        : []),
+    ].sort((left, right) => left.order - right.order);
+  }, [filtered, patterns]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -99,10 +126,8 @@ export function CatalogClient({
         </div>
 
         <div className="space-y-9">
-          {patterns.map((pattern) => {
-            const group = filtered.filter(
-              (problem) => problem.patternSlug === pattern.slug,
-            );
+          {sections.map((section) => {
+            const group = section.problems;
             if (group.length === 0) return null;
             const canonical = group.filter(
               (problem) => problem.catalogRole === "canonical",
@@ -112,18 +137,25 @@ export function CatalogClient({
             );
 
             return (
-              <section key={pattern.slug} aria-labelledby={`${pattern.slug}-title`}>
+              <section key={section.key} aria-labelledby={`${section.key}-title`}>
                 <header className="mb-2 flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <Link
-                      href={`/patterns/${pattern.slug}`}
-                      className="inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline"
-                    >
-                      <PatternIcon slug={pattern.slug} />
-                      <span id={`${pattern.slug}-title`}>{pattern.title}</span>
-                    </Link>
+                    {section.pattern ? (
+                      <Link
+                        href={`/patterns/${section.pattern.slug}`}
+                        className="inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                      >
+                        <PatternIcon slug={section.pattern.slug} />
+                        <span id={`${section.key}-title`}>{section.title}</span>
+                      </Link>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 font-semibold">
+                        <RefreshCcw className="size-4" aria-hidden="true" />
+                        <span id={`${section.key}-title`}>{section.title}</span>
+                      </div>
+                    )}
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {pattern.summary}
+                      {section.summary}
                     </p>
                   </div>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground">

@@ -1,0 +1,153 @@
+{
+  "kind": "problem",
+  "slug": "rotate-array",
+  "title": "Rotate Array",
+  "number": 189,
+  "playlistOrder": 1,
+  "sequenceOrder": 4,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 201,
+    "pattern": "use reverse technique"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/rotate-array/",
+  "patternSlug": null,
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["arrays", "in-place", "reversal"],
+  "question": "Move the last k values to the front while preserving the order inside both parts.",
+  "target": [
+    "Normalize k with k %= n.",
+    "Reverse the whole array.",
+    "Reverse the first k values.",
+    "Reverse the remaining n-k values."
+  ],
+  "signals": [
+    "Right rotation by k positions",
+    "In-place modification is required",
+    "Relative order must be restored",
+    "k may exceed the array length"
+  ],
+  "invariant": {
+    "statement": "The full reverse swaps the two blocks; reversing each block restores its internal order.",
+    "formula": "\\operatorname{rev}(A\\,B)=\\operatorname{rev}(B)\\,\\operatorname{rev}(A)",
+    "mapping": [
+      { "label": "k", "value": "k % n" },
+      { "label": "front block", "value": "last k values" },
+      { "label": "back block", "value": "first n-k values" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def rotate(self, nums: list[int], k: int) -> None:\n        \"\"\"\n        Do not return anything, modify nums in-place instead.\n        \"\"\"\n        n = len(nums)\n        # Rotating by n changes nothing; keep only the useful remainder.\n        k = k % n\n\n        def reverse(i, j):\n            while i < j:\n                nums[i], nums[j] = nums[j], nums[i]\n                i += 1\n                j -= 1\n\n        # Move the final k-value block to the front, then restore both blocks.\n        reverse(0, n - 1)\n        reverse(0, k - 1)\n        reverse(k, n - 1)",
+    "rules": [
+      "Normalize k before computing boundaries.",
+      "Reverse inclusively from i through j.",
+      "The method mutates nums and returns nothing."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Rotate [1,2,3,4,5,6,7] right by 3 using three reversals.",
+    "nodes": [
+      {
+        "id": "reverse-all",
+        "label": "Reverse everything",
+        "description": "The last k values move to the front, but both blocks are backward.",
+        "array": [7, 6, 5, 4, 3, 2, 1],
+        "activeIndices": [0, 1, 2, 4, 5, 6],
+        "placedIndices": [],
+        "pointers": { "i": 0, "j": 6 },
+        "variables": {},
+        "note": "[[blocks swapped]] · internal order still reversed"
+      },
+      {
+        "id": "restore-front",
+        "label": "Restore the first k",
+        "transition": "reverse indices 0..2 → [[front block becomes 5, 6, 7]]",
+        "description": "The rotated front block now has the correct order.",
+        "array": [5, 6, 7, 4, 3, 2, 1],
+        "activeIndices": [0, 1, 2],
+        "placedIndices": [0, 1, 2],
+        "pointers": { "i": 0, "j": 2 },
+        "variables": {},
+        "note": "front = [5, 6, 7]"
+      },
+      {
+        "id": "restore-back",
+        "label": "Restore the remainder",
+        "transition": "reverse indices 3..6 → restore 1, 2, 3, 4",
+        "description": "The remaining block returns to its original order.",
+        "array": [5, 6, 7, 1, 2, 3, 4],
+        "activeIndices": [3, 4, 5, 6],
+        "placedIndices": [0, 1, 2, 3, 4, 5, 6],
+        "pointers": { "i": 3, "j": 6 },
+        "variables": {},
+        "note": "[[Answer = [5, 6, 7, 1, 2, 3, 4]]]"
+      }
+    ]
+  },
+  "apply": [
+    "Split conceptually after n-k.",
+    "Reverse all to swap the two blocks.",
+    "Reverse each block to restore order."
+  ],
+  "finalScan": [
+    "No final scan is needed; nums is already rotated in place."
+  ],
+  "pitfalls": [
+    "Skipping k %= n breaks k > n.",
+    "Using the wrong inclusive endpoint for either block.",
+    "Returning a new array instead of mutating nums."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Shift every value right by one, repeated k times.",
+      "time": "O(nk)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Write each nums[i] into a new array at (i + k) % n.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use three in-place reversals to swap and restore the two blocks.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "A rotation is two ordered blocks exchanging positions.",
+      "One full reverse swaps the blocks but reverses each internally.",
+      "Two local reversals restore both blocks."
+    ],
+    "alternatives": [
+      {
+        "name": "Extra array",
+        "verdict": "Direct and linear, but uses O(n) extra space."
+      },
+      {
+        "name": "Cyclic replacement",
+        "verdict": "Also O(n)/O(1), but cycle bookkeeping is easier to get wrong."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why do three reversals produce a right rotation?",
+      "answer": "The full reverse moves the last k block first; the two local reversals restore each block's original order."
+    },
+    {
+      "question": "Why is k %= n required?",
+      "answer": "Every full n-step rotation returns the array to the same state."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "The three reversals touch n, k, and n-k values respectively, for 2n total work.",
+    "spaceWhy": "Only n, k, i, and j are stored; swaps happen inside nums."
+  }
+}

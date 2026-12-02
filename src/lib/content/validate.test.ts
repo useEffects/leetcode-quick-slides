@@ -10,6 +10,7 @@ import positiveRaw from "../../../content/problems/first-missing-positive.json";
 import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
 import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
+import rotateRaw from "../../../content/problems/rotate-array.json";
 import { validateContentSet } from "./validate";
 
 const patterns = [patternRaw, countingPatternRaw, cyclePatternRaw];
@@ -21,6 +22,7 @@ const problems = [
   positiveRaw,
   majorityRaw,
   majorityTwoRaw,
+  rotateRaw,
   duplicatesRaw,
 ];
 
@@ -65,6 +67,7 @@ describe("validateContentSet", () => {
       "array-counting",
       "majority-element",
       "majority-element-ii",
+      "rotate-array",
       "cyclic-sort",
       "first-missing-positive",
       "find-all-duplicates",

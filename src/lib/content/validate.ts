@@ -70,7 +70,7 @@ export function validateContentSet(
   );
 
   for (const problem of parsedProblems) {
-    if (!patternBySlug.has(problem.patternSlug)) {
+    if (problem.patternSlug !== null && !patternBySlug.has(problem.patternSlug)) {
       throw new Error(`${problem.slug} references missing pattern ${problem.patternSlug}`);
     }
   }
@@ -122,14 +122,8 @@ export function validateContentSet(
   const patterns = [...parsedPatterns].sort(
     (left, right) => left.playlistOrder - right.playlistOrder,
   );
-  const patternOrder = new Map(
-    patterns.map((pattern) => [pattern.slug, pattern.playlistOrder]),
-  );
   const problems = [...parsedProblems].sort(
-    (left, right) =>
-      (patternOrder.get(left.patternSlug) ?? 0) -
-        (patternOrder.get(right.patternSlug) ?? 0) ||
-      left.playlistOrder - right.playlistOrder,
+    (left, right) => left.sequenceOrder - right.sequenceOrder,
   );
   const learningSequence = [...parsedPatterns, ...parsedProblems].sort(
     (left, right) => left.sequenceOrder - right.sequenceOrder,

@@ -10,6 +10,7 @@ import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
 import missingRaw from "../../../content/problems/missing-number.json";
 import mismatchRaw from "../../../content/problems/set-mismatch.json";
+import rotateRaw from "../../../content/problems/rotate-array.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
@@ -18,6 +19,7 @@ const index = validateContentSet(
   [
     majorityRaw,
     majorityTwoRaw,
+    rotateRaw,
     positiveRaw,
     duplicatesRaw,
     disappearedRaw,
@@ -28,15 +30,25 @@ const index = validateContentSet(
 );
 
 describe("getSlideNavigation", () => {
-  it("crosses from Array Counting problems into the Cyclic Sort template", () => {
+  it("crosses from Array Counting through Rotate Array into Cyclic Sort", () => {
     expect(getSlideNavigation(index, "majority-element-ii").next).toEqual({
-      href: "/patterns/cyclic-sort",
-      title: "Cyclic Sort",
+      href: "/problems/rotate-array",
+      title: "Rotate Array",
     });
-    expect(getSlideNavigation(index, "cyclic-sort")).toMatchObject({
+    expect(getSlideNavigation(index, "rotate-array")).toMatchObject({
       previous: {
         href: "/problems/majority-element-ii",
         title: "Majority Element II",
+      },
+      next: {
+        href: "/patterns/cyclic-sort",
+        title: "Cyclic Sort",
+      },
+    });
+    expect(getSlideNavigation(index, "cyclic-sort")).toMatchObject({
+      previous: {
+        href: "/problems/rotate-array",
+        title: "Rotate Array",
       },
       next: {
         href: "/problems/first-missing-positive",

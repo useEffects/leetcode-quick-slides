@@ -3,7 +3,7 @@
   "slug": "cyclic-sort",
   "title": "Cyclic Sort",
   "playlistOrder": 2,
-  "sequenceOrder": 4,
+  "sequenceOrder": 5,
   "catalogRole": "canonical",
   "source": {
     "repository": "tiationg-kho/leetcode-pattern-500",

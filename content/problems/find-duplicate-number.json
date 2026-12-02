@@ -4,7 +4,7 @@
   "title": "Find the Duplicate Number",
   "number": 287,
   "playlistOrder": 1,
-  "sequenceOrder": 9,
+  "sequenceOrder": 10,
   "catalogRole": "canonical",
   "source": {
     "repository": "tiationg-kho/leetcode-pattern-500",

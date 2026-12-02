@@ -23,6 +23,8 @@ The route is generated at `/patterns/<slug>`.
 4. Set a globally unique `sequenceOrder` and the within-pattern `playlistOrder`.
 5. Use `catalogRole: "extension"` with `source: null` when a useful problem is not in the canonical source; never imply that it is source-ordered.
 6. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's ordered `problemSlugs`.
+   Use `patternSlug: null` when the source-ordered problem intentionally has no pattern
+   template; it will appear in the Standalone catalog section.
 7. Write an original compact restatement; do not copy source-platform descriptions or editorials.
 8. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
 9. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.

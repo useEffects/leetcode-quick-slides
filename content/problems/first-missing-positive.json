@@ -4,7 +4,7 @@
   "title": "First Missing Positive",
   "number": 41,
   "playlistOrder": 1,
-  "sequenceOrder": 5,
+  "sequenceOrder": 6,
   "catalogRole": "canonical",
   "source": {
     "repository": "tiationg-kho/leetcode-pattern-500",

@@ -3,7 +3,7 @@
   "slug": "cycle-detection",
   "title": "Cycle Detection",
   "playlistOrder": 3,
-  "sequenceOrder": 8,
+  "sequenceOrder": 9,
   "catalogRole": "canonical",
   "source": {
     "repository": "tiationg-kho/leetcode-pattern-500",
