@@ -1,0 +1,154 @@
+{
+  "kind": "problem",
+  "slug": "find-all-duplicates",
+  "title": "Find All Duplicates in an Array",
+  "number": 442,
+  "playlistOrder": 2,
+  "sequenceOrder": 6,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 204,
+    "pattern": "specific range array (cyclic sort)"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/find-all-duplicates-in-an-array/",
+  "patternSlug": "cyclic-sort",
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["arrays", "1-to-n", "duplicates"],
+  "question": "Values lie in 1..n and some appear twice. Which values occupy a second wrong index?",
+  "target": [
+    "Compute correct_index = nums[i] - 1.",
+    "Place nums[i] unless the same value already occupies nums[correct_index].",
+    "After placement, scan every index.",
+    "Each num != i + 1 is a duplicate value."
+  ],
+  "signals": [
+    "Length n and values in 1..n",
+    "Every value appears once or twice",
+    "Need every duplicate",
+    "Constant auxiliary space is preferred"
+  ],
+  "invariant": {
+    "statement": "A settled value is either at its canonical index or blocked by an equal copy already there.",
+    "formula": "\\text{duplicate}=\\text{nums}[i]\\quad\\text{when nums}[i]\\ne i+1",
+    "mapping": [
+      { "label": "correct_index", "value": "nums[i] - 1" },
+      { "label": "blocked", "value": "nums[i] = nums[correct_index]" },
+      { "label": "final mismatch", "value": "duplicate nums[i]" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def findDuplicates(self, nums: list[int]) -> list[int]:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Values 1..n map to canonical indices 0..n-1.\n            correct_index = nums[i] - 1\n            if (\n                0 <= correct_index < n\n                # Equal values mean the canonical slot already owns this number.\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Re-check the incoming nums[i] before advancing.\n            else:\n                i += 1\n\n        ans = []\n        for i, num in enumerate(nums):\n            # A second copy cannot occupy its canonical index.\n            if num != i + 1:\n                ans.append(num)\n\n        return ans",
+    "rules": [
+      "Keep i fixed after a swap.",
+      "Equal values stop the placement chain.",
+      "Append the stored mismatching num, not i + 1."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Place [4,3,2,7,8,2,3,1]; the second 3 and 2 remain outside their homes.",
+    "nodes": [
+      {
+        "id": "start-chain",
+        "label": "4 → index 3",
+        "description": "Start the placement chain at index 0.",
+        "array": [4, 3, 2, 7, 8, 2, 3, 1],
+        "activeIndices": [0, 3],
+        "placedIndices": [],
+        "pointers": { "i": 0, "correct_index": 3 },
+        "variables": {},
+        "swap": [0, 3],
+        "note": "Keep i fixed after the swap."
+      },
+      {
+        "id": "duplicate-blocks",
+        "label": "Second 3 is blocked",
+        "transition": "place 7, then 3 reaches index 0 — [[index 2 already contains 3, so advance]]",
+        "description": "An equal value at correct_index proves this copy cannot be placed.",
+        "array": [3, 2, 3, 4, 8, 2, 7, 1],
+        "activeIndices": [0, 2],
+        "placedIndices": [1, 2, 3, 6],
+        "pointers": { "i": 0, "correct_index": 2 },
+        "variables": {},
+        "note": "Duplicate candidate = 3"
+      },
+      {
+        "id": "scan-mismatches",
+        "label": "Read both duplicates",
+        "transition": "finish placement · scan mismatches at indices 4 and 5",
+        "description": "Values 3 and 2 occupy indices that expect 5 and 6.",
+        "array": [1, 2, 3, 4, 3, 2, 7, 8],
+        "activeIndices": [4, 5],
+        "placedIndices": [0, 1, 2, 3, 6, 7],
+        "pointers": { "i": 5 },
+        "variables": {},
+        "note": "Answer = [3, 2]"
+      }
+    ]
+  },
+  "apply": [
+    "Use the 1-based value to 0-based index mapping.",
+    "Stop when an equal value already owns correct_index.",
+    "Collect nums[i] from every final mismatch."
+  ],
+  "finalScan": [
+    "For each i where num != i + 1, append num."
+  ],
+  "pitfalls": [
+    "Appending i + 1 returns missing values, not duplicates.",
+    "Swapping equal copies loops forever.",
+    "Incrementing i after a swap skips the incoming value."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Count each value by scanning the entire array and collect values seen twice.",
+      "time": "O(n²)",
+      "space": "O(1) auxiliary"
+    },
+    "better": {
+      "idea": "Use a frequency set or map and collect repeated values.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Place each value at correct_index; second copies remain as final mismatches.",
+      "time": "O(n)",
+      "space": "O(1) auxiliary"
+    },
+    "hints": [
+      "Every nums[i] computes one canonical index.",
+      "A second copy is blocked by its equal canonical copy.",
+      "Final mismatching values are duplicates."
+    ],
+    "alternatives": [
+      {
+        "name": "Sign marking",
+        "verdict": "Also O(n)/O(1): negate nums[abs(num)-1] and report an already-negative slot."
+      },
+      {
+        "name": "Hash set",
+        "verdict": "Simpler and non-destructive, but uses O(n) extra space."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why are final mismatching values duplicates?",
+      "answer": "Their canonical slots already contain equal copies, so these extra copies cannot be placed."
+    },
+    {
+      "question": "Why is repeated swapping still O(n)?",
+      "answer": "Each swap permanently fills one canonical slot; at most n placements and n increments occur."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1) auxiliary",
+    "why": "Each swap fills correct_index permanently, i advances at most n times, and the final scan is linear.",
+    "spaceWhy": "Only i, n, correct_index, and the output list are stored; output space is excluded."
+  }
+}

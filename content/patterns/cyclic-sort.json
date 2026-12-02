@@ -3,12 +3,19 @@
   "slug": "cyclic-sort",
   "title": "Cyclic Sort",
   "playlistOrder": 2,
+  "sequenceOrder": 4,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "pattern": "specific range array (cyclic sort)"
+  },
   "summary": "Put every in-range value into the index that represents it, then read the answer from what still does not fit.",
   "topics": ["arrays", "in-place", "index-mapping"],
   "problemSlugs": [
     "first-missing-positive",
+    "find-all-duplicates",
     "find-all-numbers-disappeared",
-    "find-duplicate-number",
     "missing-number",
     "set-mismatch"
   ],

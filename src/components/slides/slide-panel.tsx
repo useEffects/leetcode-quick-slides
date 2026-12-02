@@ -12,14 +12,14 @@ export function SlidePanel({
   className?: string;
 }) {
   return (
-    <section className={cn("min-h-0 overflow-hidden", className)}>
-      <header className="flex items-center justify-between gap-3 px-3 pt-2">
+    <section className={cn("flex min-h-0 flex-col overflow-hidden", className)}>
+      <header className="flex items-center justify-between gap-2 px-2 pt-1">
         <h2 className="text-[0.68rem] font-semibold uppercase tracking-[0.12em]">
           {title}
         </h2>
         {action}
       </header>
-      <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-2">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col px-2 pb-1 pt-1">{children}</div>
     </section>
   );
 }

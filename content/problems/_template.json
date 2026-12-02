@@ -4,6 +4,14 @@
   "title": "Problem title",
   "number": 1,
   "playlistOrder": 1,
+  "sequenceOrder": 1,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 1,
+    "pattern": "Exact source pattern label"
+  },
   "leetcodeUrl": "https://leetcode.com/problems/replace-me/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Easy",

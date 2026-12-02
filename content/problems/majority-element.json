@@ -4,6 +4,14 @@
   "title": "Majority Element",
   "number": 169,
   "playlistOrder": 1,
+  "sequenceOrder": 2,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 199,
+    "pattern": "use boyer moore vote algorithm"
+  },
   "leetcodeUrl": "https://leetcode.com/problems/majority-element/",
   "patternSlug": "array-counting",
   "difficulty": "Easy",

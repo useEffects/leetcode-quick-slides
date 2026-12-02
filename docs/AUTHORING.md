@@ -6,10 +6,12 @@ Content files are JSON so the filesystem is the catalog. At build time, every no
 
 1. Copy `content/patterns/_template.json` to `content/patterns/<slug>.json`.
 2. Use a unique kebab-case `slug`.
-3. Set a unique `playlistOrder` for the pattern.
-4. Add each related problem slug to `problemSlugs` in ascending problem `playlistOrder`.
-5. Keep the question, invariant, and template reusable across the family.
-6. Make every static gist node reconstructible from its array state.
+3. Set a globally unique `sequenceOrder`, including pattern template pages.
+4. Copy the verified Pattern 500 repository and exact pattern label into `source`.
+5. Set a unique `playlistOrder` for the pattern.
+6. Add each related problem slug to `problemSlugs` in ascending problem `playlistOrder`.
+7. Keep the question, invariant, and template reusable across the family.
+8. Make every static gist node reconstructible from its array state.
 
 The route is generated at `/patterns/<slug>`.
 
@@ -17,12 +19,14 @@ The route is generated at `/patterns/<slug>`.
 
 1. Copy `content/problems/_template.json` to `content/problems/<slug>.json`.
 2. Set a unique `slug` and `number`.
-3. Set `playlistOrder` to the problem's stored order within its source playlist.
-4. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's ordered `problemSlugs`.
-5. Write an original compact restatement; do not copy source-platform descriptions or editorials.
-6. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
-7. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.
-8. Explain both time and space bounds; do not provide complexity labels without the amortized/storage argument.
+3. Verify the problem's exact Pattern 500 row and pattern label before setting `source`.
+4. Set a globally unique `sequenceOrder` and the within-pattern `playlistOrder`.
+5. Use `catalogRole: "extension"` with `source: null` when a useful problem is not in the canonical source; never imply that it is source-ordered.
+6. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's ordered `problemSlugs`.
+7. Write an original compact restatement; do not copy source-platform descriptions or editorials.
+8. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
+9. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.
+10. Explain both time and space bounds; do not provide complexity labels without the amortized/storage argument.
 
 The route is generated at `/problems/<slug>`.
 
@@ -43,6 +47,10 @@ The route is generated at `/problems/<slug>`.
 - Stack representative states vertically and keep every gist free of horizontal
   scrolling. Use the shared hand-drawn array and arrow primitives rather than custom
   bordered boxes.
+- The complete slide must fit one viewport with no page or internal scrollbars.
+  Compress code typography and rebalance rows instead of adding `overflow: auto`.
+- Audit blank space as well as overflow: navigation, padding, and row ratios should not
+  leave a large unused band while another region is constrained.
 - For vote algorithms, a count reaching zero does not change the candidate immediately;
   candidate adoption occurs only when the next iteration starts with an empty slot.
 
@@ -62,4 +70,4 @@ The route is generated at `/problems/<slug>`.
 npm run validate:content
 ```
 
-Validation rejects duplicate slugs, numbers, or playlist orders, out-of-order pattern references, broken pattern links, duplicate gist IDs, invalid array references, and missing template fields. `npm run check` also runs lint, typecheck, and focused tests.
+Validation rejects duplicate slugs, numbers, learning-sequence positions, source rows, or playlist orders; false canonical/extension source claims; out-of-order pattern references; broken pattern links; duplicate gist IDs; invalid array references; and missing template fields. `npm run check` also runs lint, typecheck, and focused tests.

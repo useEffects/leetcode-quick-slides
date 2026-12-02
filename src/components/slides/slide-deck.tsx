@@ -1,8 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import type { SlideNavigation } from "@/lib/content/navigation";
 import type { SlideContent } from "@/lib/content/schema";
 import type { HighlightedLine, HighlightedToken } from "@/lib/highlight";
+import { cn } from "@/lib/utils";
 import { SlidePanel } from "./slide-panel";
 import { StaticGist } from "./static-gist";
 
@@ -35,16 +40,22 @@ function CommentedCode({
   content: SlideContent;
   highlightedCode: HighlightedLine[];
 }) {
+  const dense = highlightedCode.length > 26;
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden px-3 py-3" aria-label="Code">
+    <section className="flex min-h-0 flex-col overflow-hidden px-2 py-1" aria-label="Code">
       {content.kind === "problem" && content.caveat ? (
         <p className="mb-2 bg-muted/25 px-2 py-1 text-[0.62rem] leading-snug text-muted-foreground">
           {content.caveat}
         </p>
       ) : null}
       <ol
-        className="code-surface min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-2 text-[0.6rem] leading-[1.42]"
+        className={cn(
+          "code-surface flex min-h-0 flex-1 flex-col justify-center overflow-hidden py-1",
+          dense
+            ? "text-[0.5rem] leading-[1.22]"
+            : "text-[0.57rem] leading-[1.34]",
+        )}
         style={{
           fontFamily: CODE_FONT_FAMILY,
           fontStyle: "normal",
@@ -142,8 +153,8 @@ function RevisionNotes({ content }: { content: SlideContent }) {
   ] as const;
 
   return (
-    <SlidePanel title="Revision notes" className="lg:col-span-2">
-      <div className="grid gap-4 lg:grid-cols-3">
+    <SlidePanel title="Revision notes" className="slide-notes">
+      <div className="revision-grid">
         <RevisionColumn>
           <RevisionGroup title="Approaches">
             {approaches.map(([label, approach]) => (
@@ -197,16 +208,66 @@ function RevisionNotes({ content }: { content: SlideContent }) {
   );
 }
 
+function LearningNavigation({
+  navigation,
+}: {
+  navigation: SlideNavigation;
+}) {
+  return (
+    <nav
+      className="mb-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1"
+      aria-label="Learning sequence"
+    >
+      <div className="min-w-0">
+        {navigation.previous ? (
+          <Link
+            href={navigation.previous.href}
+            rel="prev"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "xs" }),
+              "max-w-full justify-start",
+            )}
+          >
+            <ArrowLeft aria-hidden="true" />
+            <span className="truncate">Previous: {navigation.previous.title}</span>
+          </Link>
+        ) : null}
+      </div>
+      <span className="font-mono text-[0.58rem] text-muted-foreground">
+        {navigation.position} of {navigation.total}
+      </span>
+      <div className="flex min-w-0 justify-end">
+        {navigation.next ? (
+          <Link
+            href={navigation.next.href}
+            rel="next"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "xs" }),
+              "max-w-full justify-end",
+            )}
+          >
+            <span className="truncate">Next: {navigation.next.title}</span>
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        ) : null}
+      </div>
+    </nav>
+  );
+}
+
 export function SlideDeck({
   content,
   highlightedCode,
+  navigation,
 }: {
   content: SlideContent;
   highlightedCode: HighlightedLine[];
+  navigation: SlideNavigation;
 }) {
   return (
-    <main className="slide-screen flex w-full flex-1 flex-col p-3">
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(28rem,1fr)_minmax(14rem,0.45fr)]">
+    <main className="slide-screen flex w-full flex-1 flex-col p-2">
+      <LearningNavigation navigation={navigation} />
+      <div className="slide-layout min-h-0 flex-1 gap-2">
         <StaticGist content={content} />
         <CommentedCode content={content} highlightedCode={highlightedCode} />
         <RevisionNotes content={content} />

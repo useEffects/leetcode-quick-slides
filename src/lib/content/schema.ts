@@ -19,7 +19,17 @@ const gistNodeSchema = z.object({
   note: z.string().min(1).optional(),
 });
 
+const sourceSchema = z.object({
+  repository: z.literal("tiationg-kho/leetcode-pattern-500"),
+  url: z.string().url(),
+  order: z.number().int().positive().optional(),
+  pattern: z.string().min(1),
+});
+
 const slideSchema = z.object({
+  sequenceOrder: z.number().int().positive(),
+  catalogRole: z.enum(["canonical", "extension"]),
+  source: sourceSchema.nullable(),
   question: z.string().min(1),
   target: z.array(z.string().min(1)).min(2),
   signals: z.array(z.string().min(1)).min(2),
@@ -116,6 +126,7 @@ export type GistNode = z.infer<typeof gistNodeSchema>;
 export type ContentIndex = {
   patterns: PatternContent[];
   problems: ProblemContent[];
+  learningSequence: SlideContent[];
   patternBySlug: Map<string, PatternContent>;
   problemBySlug: Map<string, ProblemContent>;
 };

@@ -3,6 +3,13 @@
   "slug": "array-counting",
   "title": "Array Counting",
   "playlistOrder": 1,
+  "sequenceOrder": 1,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "pattern": "use boyer moore vote algorithm"
+  },
   "summary": "Cancel different values so only frequency candidates survive, then verify when the threshold allows multiple candidates.",
   "topics": ["arrays", "counting", "boyer-moore"],
   "problemSlugs": ["majority-element", "majority-element-ii"],

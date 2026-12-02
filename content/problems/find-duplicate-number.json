@@ -3,100 +3,105 @@
   "slug": "find-duplicate-number",
   "title": "Find the Duplicate Number",
   "number": 287,
-  "playlistOrder": 3,
+  "playlistOrder": 1,
+  "sequenceOrder": 9,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 206,
+    "pattern": "specific range array (cycle detection)"
+  },
   "leetcodeUrl": "https://leetcode.com/problems/find-the-duplicate-number/",
-  "patternSlug": "cyclic-sort",
+  "patternSlug": "cycle-detection",
   "difficulty": "Medium",
-  "status": "variant",
-  "topics": ["arrays", "duplicate", "constraint-check"],
-  "caveat": "This cyclic-placement variant mutates the array. If the input must remain unchanged, use Floyd's cycle detection instead. Assumes n+1 values in 1..n with one repeated value.",
-  "question": "One value repeats in nums. When mutation is allowed, which nums[i] collides at correct_index?",
+  "status": "core",
+  "topics": ["arrays", "duplicate", "floyd"],
+  "caveat": "The input is read-only. Floyd's cycle detection satisfies O(1) space without mutation; cyclic placement is only a mutable variant.",
+  "question": "One value repeats in nums. Which value is the entry of the implicit value-to-index cycle?",
   "target": [
-    "Compute correct_index = nums[i] - 1.",
-    "Place values while the destination holds a different value.",
-    "When nums[i] equals nums[correct_index], placement is blocked.",
-    "That blocked value is the duplicate."
+    "Treat nums[i] as the next pointer from index i.",
+    "Move slow one edge and fast two until they meet.",
+    "Reset slow to nums[0].",
+    "Move both one edge; the meeting value is the duplicate."
   ],
   "signals": [
-    "Values constrained to 1..n",
-    "Exactly one repeated value",
-    "A mutable-array variant is acceptable",
-    "nums[i] == nums[correct_index] identifies the repeat"
+    "n+1 values lie in 1..n",
+    "Exactly one value repeats",
+    "Input must remain unchanged",
+    "Constant auxiliary space is required"
   ],
   "invariant": {
-    "statement": "Every swap fills correct_index; the only non-progress state is nums[i] == nums[correct_index].",
-    "formula": "\\text{duplicate}=\\text{nums}[i]\\;\\text{when nums}[i]=\\text{nums}[\\text{correct\\_index}]",
+    "statement": "The repeated value is the entry of the only cycle in the functional graph defined by nums[index].",
+    "formula": "\\text{next}(i)=\\text{nums}[i]",
     "mapping": [
-      { "label": "correct_index", "value": "nums[i] - 1" },
-      { "label": "collision", "value": "nums[i] = nums[correct_index]" },
-      { "label": "constraint", "value": "mutation allowed" }
+      { "label": "index", "value": "graph node" },
+      { "label": "nums[index]", "value": "next node" },
+      { "label": "cycle entry", "value": "duplicate value" }
     ]
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Offset 1 maps values 1..n to indices 0..n-1.\n            correct_index = nums[i] - 1\n\n            if (\n                0 <= correct_index < n\n                # Equality at nums[correct_index] is the duplicate collision.\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Re-check i after every successful placement.\n            else:\n                i += 1\n\n        # num at the only broken index i is duplicated.\n        for i, num in enumerate(nums):\n            if num != i + 1:\n                return num",
+    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        slow = nums[0]\n        fast = nums[0]\n\n        while True:\n            # Slow follows one value-edge; fast follows two.\n            slow = nums[slow]\n            fast = nums[nums[fast]]\n            if slow == fast:\n                break\n\n        # The first meeting is inside the cycle, not necessarily at its entry.\n        slow = nums[0]\n        while slow != fast:\n            slow = nums[slow]\n            fast = nums[fast]\n\n        # The cycle entry is the repeated value.\n        return slow",
     "rules": [
-      "Check the no-mutation constraint before choosing this method.",
-      "A nums[i] == nums[correct_index] collision stops swapping.",
-      "Do not confuse index equality with value collision."
+      "Do not mutate nums.",
+      "The first meeting only confirms the cycle.",
+      "Reset one pointer, then move both one edge."
     ]
   },
   "gist": {
-    "caption": "Normalize [1,3,4,2,2] until the second 2 collides.",
+    "layout": "flow",
+    "caption": "In [1,3,4,2,2], following values forms 1 → 3 → 2 → 4 → 2.",
     "nodes": [
       {
-        "id": "one-already-home",
-        "label": "nums[0] already placed",
-        "description": "Index 0 is settled immediately.",
+        "id": "start-pointers",
+        "label": "Enter at value 1",
+        "description": "Both pointers start from nums[0].",
         "array": [1, 3, 4, 2, 2],
-        "activeIndices": [0],
-        "placedIndices": [0],
-        "pointers": { "i": 0, "correct_index": 0 }
+        "activeIndices": [1],
+        "placedIndices": [],
+        "pointers": { "slow": 1, "fast": 1 },
+        "variables": {},
+        "note": "slow = fast = 1"
       },
       {
-        "id": "place-three",
-        "label": "3 → index 2",
-        "description": "At i = 1, move nums[i] = 3 to correct_index = 2.",
+        "id": "first-meeting",
+        "label": "Meet inside the cycle",
+        "transition": "slow: 1→3→2 · fast: 1→2→2 · [[meeting at 2 is not yet the proof of entry]]",
+        "description": "Different speeds guarantee a meeting somewhere in the cycle.",
         "array": [1, 3, 4, 2, 2],
-        "activeIndices": [1, 2],
-        "placedIndices": [0],
-        "pointers": { "i": 1, "correct_index": 2 },
-        "swap": [1, 2]
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "slow": 2, "fast": 2 },
+        "variables": {},
+        "note": "Reset slow to nums[0] = 1."
       },
       {
-        "id": "place-four",
-        "label": "4 → index 3",
-        "description": "Keep index 1 active and place the incoming 4.",
-        "array": [1, 4, 3, 2, 2],
-        "activeIndices": [1, 3],
-        "placedIndices": [0, 2],
-        "pointers": { "i": 1, "correct_index": 3 },
-        "swap": [1, 3]
-      },
-      {
-        "id": "duplicate-collision",
-        "label": "2 collides",
-        "description": "At index 4, value 2 finds another 2 at index 1.",
-        "array": [1, 2, 3, 4, 2],
-        "activeIndices": [1, 4],
-        "placedIndices": [0, 1, 2, 3],
-        "pointers": { "i": 4, "correct_index": 1 },
+        "id": "entry-meeting",
+        "label": "Meet again at 2",
+        "transition": "slow: 1→3→2 · fast: 2→4→2",
+        "description": "Equal-speed pointers now meet at the cycle entry.",
+        "array": [1, 3, 4, 2, 2],
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "slow": 2, "fast": 2 },
+        "variables": {},
         "note": "Answer = 2"
       }
     ]
   },
   "apply": [
-    "First decide whether mutation is legal.",
-    "Use the 1..n mapping.",
-    "Return num from the first num != i + 1 in enumerate(nums)."
+    "Model values as next pointers.",
+    "Find an in-cycle meeting with unequal speeds.",
+    "Reset one pointer and find the entry with equal speeds."
   ],
   "finalScan": [
-    "No final scan is needed; the collision is the answer."
+    "No final scan is needed; return the entry value."
   ],
   "pitfalls": [
-    "This approach violates a read-only input constraint.",
-    "Blind swapping on equality creates an infinite loop.",
-    "Floyd's method is the correct non-mutating constant-space variant."
+    "Returning the first meeting without the reset phase.",
+    "Using cyclic placement despite the read-only constraint.",
+    "Starting from an invalid node outside the value range."
   ],
   "approaches": {
     "bruteForce": {
@@ -105,54 +110,45 @@
       "space": "O(1)"
     },
     "better": {
-      "idea": "Track seen values in a hash set and stop when a value repeats.",
+      "idea": "Track seen values in a hash set and stop at the repeat.",
       "time": "O(n)",
       "space": "O(n)"
     },
     "optimal": {
-      "idea": "If mutation is allowed, place nums[i] at correct_index and return mismatch num; if read-only, use Floyd's cycle detection.",
+      "idea": "Use Floyd on the implicit graph to find the cycle entry without mutation.",
       "time": "O(n)",
       "space": "O(1)"
     },
     "hints": [
-      "n+1 entries are squeezed into n possible values.",
-      "Offset 1 is the -1 used to compute correct_index from nums[i].",
-      "A duplicate makes nums[i] == nums[correct_index] at different indices.",
-      "The no-mutation constraint decides between cyclic placement and Floyd."
+      "Every nums[i] is a valid next index.",
+      "The duplicate gives one node multiple incoming edges.",
+      "The second Floyd phase returns the entry."
     ],
     "alternatives": [
       {
-        "name": "Floyd's cycle detection",
-        "verdict": "This is the best solution for the common read-only constraint; use cyclic placement only for the mutable variant shown here."
+        "name": "Cyclic placement",
+        "verdict": "The user's accepted variant is O(n)/O(1), but mutates nums and violates this problem's read-only constraint."
       },
       {
-        "name": "Sorting",
-        "verdict": "Either mutates the input or copies it, and costs O(n log n)."
-      },
-      {
-        "name": "Binary search on value counts",
-        "verdict": "Keeps O(1) space but costs O(n log n) time."
+        "name": "Binary search on counts",
+        "verdict": "Read-only and constant-space, but O(n log n)."
       }
     ]
   },
   "interviewQuestions": [
     {
-      "question": "Why does the final enumerate loop return the duplicate?",
-      "answer": "After placement, num should equal i + 1. The first num != i + 1 is the repeated value occupying a broken index."
+      "question": "Why is the duplicate the cycle entry?",
+      "answer": "Two indices point to the repeated value, creating the merge point where the tail enters the cycle."
     },
     {
-      "question": "Why might the interviewer reject this solution?",
-      "answer": "The common read-only variant forbids mutation; state that caveat immediately and switch to Floyd's cycle detection."
-    },
-    {
-      "question": "Why is the mutating version O(n)?",
-      "answer": "Each swap places nums[i] at correct_index; at most n placements and n increments of i occur before enumerate(nums)."
+      "question": "Why is the first meeting not enough?",
+      "answer": "Fast may catch slow at any cycle node; the reset phase converts that offset into the entry."
     }
   ],
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "Every successful swap places nums[i] at correct_index; at most n swaps and n increments of i occur before enumerate(nums).",
-    "spaceWhy": "Only i, n, correct_index, and num are stored; nums is mutated in place."
+    "why": "Each Floyd phase follows O(n) value-edges and performs constant work per step.",
+    "spaceWhy": "Only slow and fast are stored; nums remains unchanged."
   }
 }

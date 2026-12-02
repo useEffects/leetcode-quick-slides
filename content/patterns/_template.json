@@ -3,6 +3,13 @@
   "slug": "replace-pattern",
   "title": "Pattern title",
   "playlistOrder": 1,
+  "sequenceOrder": 1,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "pattern": "Exact source pattern label"
+  },
   "summary": "One-line catalog summary.",
   "topics": ["arrays"],
   "problemSlugs": ["replace-problem"],

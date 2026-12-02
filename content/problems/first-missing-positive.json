@@ -4,6 +4,14 @@
   "title": "First Missing Positive",
   "number": 41,
   "playlistOrder": 1,
+  "sequenceOrder": 5,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 203,
+    "pattern": "specific range array (cyclic sort)"
+  },
   "leetcodeUrl": "https://leetcode.com/problems/first-missing-positive/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Hard",

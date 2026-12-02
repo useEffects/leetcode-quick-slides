@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   ExternalLink,
   ListChecks,
+  Orbit,
   RefreshCcw,
   Search,
   Tally5,
@@ -29,6 +30,9 @@ function PatternIcon({ slug }: { slug: string }) {
   }
   if (slug === "cyclic-sort") {
     return <RefreshCcw className="size-4" aria-hidden="true" />;
+  }
+  if (slug === "cycle-detection") {
+    return <Orbit className="size-4" aria-hidden="true" />;
   }
   return <ListChecks className="size-4" aria-hidden="true" />;
 }
@@ -100,6 +104,12 @@ export function CatalogClient({
               (problem) => problem.patternSlug === pattern.slug,
             );
             if (group.length === 0) return null;
+            const canonical = group.filter(
+              (problem) => problem.catalogRole === "canonical",
+            );
+            const extensions = group.filter(
+              (problem) => problem.catalogRole === "extension",
+            );
 
             return (
               <section key={pattern.slug} aria-labelledby={`${pattern.slug}-title`}>
@@ -121,37 +131,15 @@ export function CatalogClient({
                   </span>
                 </header>
 
-                <div className="divide-y divide-border/60">
-                  {group.map((problem) => (
-                    <article
-                      key={problem.slug}
-                      className="flex flex-row flex-wrap items-center gap-3 py-3"
-                    >
-                      <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">
-                        #{problem.number}
-                      </span>
-                      <Link
-                        href={`/problems/${problem.slug}`}
-                        className="group min-w-40 flex-1 text-sm font-medium underline-offset-4 hover:underline"
-                      >
-                        <span>{problem.title}</span>
-                      </Link>
-                      <Badge variant="secondary">{problem.difficulty}</Badge>
-                      <a
-                        href={problem.leetcodeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={cn(
-                          "inline-flex items-center gap-1 text-xs text-muted-foreground",
-                          "underline-offset-4 hover:text-foreground hover:underline",
-                        )}
-                      >
-                        LeetCode
-                        <ExternalLink className="size-3" aria-hidden="true" />
-                      </a>
-                    </article>
-                  ))}
-                </div>
+                <ProblemList problems={canonical} />
+                {extensions.length > 0 ? (
+                  <div className="mt-4">
+                    <p className="mb-1 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Extensions
+                    </p>
+                    <ProblemList problems={extensions} />
+                  </div>
+                ) : null}
               </section>
             );
           })}
@@ -164,6 +152,42 @@ export function CatalogClient({
         ) : null}
       </div>
     </main>
+  );
+}
+
+function ProblemList({ problems }: { problems: ProblemContent[] }) {
+  return (
+    <div className="divide-y divide-border/60">
+      {problems.map((problem) => (
+        <article
+          key={problem.slug}
+          className="flex flex-row flex-wrap items-center gap-3 py-3"
+        >
+          <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">
+            #{problem.number}
+          </span>
+          <Link
+            href={`/problems/${problem.slug}`}
+            className="group min-w-40 flex-1 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            <span>{problem.title}</span>
+          </Link>
+          <Badge variant="secondary">{problem.difficulty}</Badge>
+          <a
+            href={problem.leetcodeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(
+              "inline-flex items-center gap-1 text-xs text-muted-foreground",
+              "underline-offset-4 hover:text-foreground hover:underline",
+            )}
+          >
+            LeetCode
+            <ExternalLink className="size-3" aria-hidden="true" />
+          </a>
+        </article>
+      ))}
+    </div>
   );
 }
 

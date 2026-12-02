@@ -1,0 +1,149 @@
+{
+  "kind": "pattern",
+  "slug": "cycle-detection",
+  "title": "Cycle Detection",
+  "playlistOrder": 3,
+  "sequenceOrder": 8,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "pattern": "specific range array (cycle detection)"
+  },
+  "summary": "Treat each value as the next pointer, find a meeting point, then reset one pointer to locate the cycle entry.",
+  "topics": ["arrays", "linked-structure", "floyd"],
+  "problemSlugs": ["find-duplicate-number"],
+  "question": "Can array values define a functional graph whose cycle entry encodes the repeated value?",
+  "target": [
+    "Interpret index i as a node and nums[i] as its next pointer.",
+    "Move slow one edge and fast two edges until they meet.",
+    "Reset one pointer to the start.",
+    "Move both one edge; their next meeting is the cycle entry."
+  ],
+  "signals": [
+    "Values are valid indices into the same array",
+    "A duplicate creates two incoming edges",
+    "Input must remain unchanged",
+    "Constant auxiliary space is required"
+  ],
+  "invariant": {
+    "statement": "After the first meeting, equal-speed pointers from the start and meeting point reach the cycle entry together.",
+    "formula": "\\mu\\equiv-\\text{meeting distance}\\pmod{\\lambda}",
+    "mapping": [
+      { "label": "node", "value": "array index" },
+      { "label": "next edge", "value": "nums[index]" },
+      { "label": "cycle entry", "value": "duplicate value" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def find_cycle_entry(nums):\n    slow = nums[0]\n    fast = nums[0]\n\n    while True:\n        # One edge versus two edges guarantees a meeting inside the cycle.\n        slow = nums[slow]\n        fast = nums[nums[fast]]\n        if slow == fast:\n            break\n\n    slow = nums[0]\n    while slow != fast:\n        # Equal speeds now cancel the cycle offset.\n        slow = nums[slow]\n        fast = nums[fast]\n\n    return slow",
+    "rules": [
+      "Values must always be valid next indices.",
+      "The first meeting only proves a cycle; it is not necessarily the entry.",
+      "Reset exactly one pointer, then move both one edge."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Follow 1 → 3 → 2 → 4 → 2; the repeated value 2 is the cycle entry.",
+    "nodes": [
+      {
+        "id": "enter-graph",
+        "label": "Start at nums[0]",
+        "description": "Both pointers enter the value-defined graph at node 1.",
+        "array": [1, 3, 4, 2, 2],
+        "activeIndices": [1],
+        "placedIndices": [],
+        "pointers": { "slow": 1, "fast": 1 },
+        "variables": {},
+        "note": "next(i) = nums[i]"
+      },
+      {
+        "id": "meet-in-cycle",
+        "label": "Pointers meet",
+        "transition": "slow moves 1 edge · fast moves 2 · [[meeting proves a cycle, not its entry]]",
+        "description": "Slow and fast meet at node 2 inside the cycle.",
+        "array": [1, 3, 4, 2, 2],
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "slow": 2, "fast": 2 },
+        "variables": {},
+        "note": "Reset one pointer to nums[0]."
+      },
+      {
+        "id": "find-entry",
+        "label": "Equal speeds find entry",
+        "transition": "move both one edge at a time",
+        "description": "The pointers meet again at value 2, the duplicate.",
+        "array": [1, 3, 4, 2, 2],
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "slow": 2, "fast": 2 },
+        "variables": {},
+        "note": "Cycle entry = duplicate = 2"
+      }
+    ]
+  },
+  "apply": [
+    "Prove every nums[i] is a valid next index.",
+    "Use Floyd to obtain an in-cycle meeting point.",
+    "Reset one pointer and find the entry."
+  ],
+  "finalScan": [
+    "No scan is needed; return the cycle entry."
+  ],
+  "pitfalls": [
+    "Returning the first meeting instead of the cycle entry.",
+    "Resetting both pointers.",
+    "Using this model when values are not valid indices."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "For each value, scan again to find a second occurrence.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Track visited values in a hash set.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use Floyd on the implicit value-to-index graph without mutating nums.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "Each value acts like one outgoing next pointer.",
+      "A duplicate creates a cycle entry with multiple incoming paths.",
+      "The second phase locates the entry, not merely any cycle node."
+    ],
+    "alternatives": [
+      {
+        "name": "Cyclic placement",
+        "verdict": "Linear and constant-space, but mutates the array and violates read-only constraints."
+      },
+      {
+        "name": "Binary search on counts",
+        "verdict": "Read-only and constant-space, but costs O(n log n)."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why does a duplicate create a cycle?",
+      "answer": "Two indices point to the same value, so following next pointers eventually revisits a node."
+    },
+    {
+      "question": "Why reset one pointer after meeting?",
+      "answer": "The distance from start to entry equals the remaining cycle offset from the meeting point."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "Both Floyd phases traverse at most a constant number of edges per array node.",
+    "spaceWhy": "Only slow and fast pointers are stored; nums remains unchanged."
+  }
+}

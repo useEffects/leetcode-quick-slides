@@ -38,6 +38,12 @@ templates. Run `npm run validate:content` before considering the lesson complete
   order.
 - Stack snapshots vertically so the gist uses available height and never requires
   horizontal scrolling.
+- A slide must fit the viewport without document, panel, code, or diagram scrollbars.
+  Never use `overflow: auto` as a fallback; adapt the grid ratio, code density, wrapping,
+  and snapshot spacing instead.
+- Use the available screen deliberately. Avoid fixed row heights or oversized padding
+  that leave large empty bands while another section is cramped. Keep navigation
+  compact and give the space to the gist, code, and revision notes.
 - Prefer hand-drawn cells and arrows for state diagrams; keep the visual roughness
   subtle enough that values and indices remain instantly readable.
 - When timing matters, an arrow must explicitly say which input changes a count, which
@@ -48,7 +54,15 @@ templates. Run `npm run validate:content` before considering the lesson complete
 
 ## Ordering
 
-- Copy `playlistOrder` from the source LeetCode playlist.
+- Verify the exact problem order and pattern label against the canonical source before
+  assigning taxonomy. Never infer that similarly named array techniques belong to the
+  same pattern.
+- For Pattern 500 content, use
+  `tiationg-kho/leetcode-pattern-500` as the source of truth. Preserve its row order
+  and exact pattern wording in `source`, then assign a unique `sequenceOrder` that also
+  includes pattern template pages.
+- Keep canonical source entries before locally useful extensions. Mark extensions
+  explicitly and never present them as source-order problems.
 - Keep each pattern's `problemSlugs` in ascending `playlistOrder`.
 - Never rely on file names, problem numbers, difficulty, or titles for display order.
 

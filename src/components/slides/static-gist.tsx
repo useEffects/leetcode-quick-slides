@@ -69,12 +69,11 @@ function TimelineGist({ content }: { content: SlideContent }) {
         <RoughArray values={array} label={`Input array: ${array.join(", ")}`} />
       </div>
 
-      <div className="mt-3 overflow-x-auto pb-2">
+      <div className="mt-2 min-h-0">
         <ol
           className="grid gap-1.5"
           style={{
-            gridTemplateColumns: `repeat(${nodes.length}, minmax(6.5rem, 1fr))`,
-            minWidth: `${nodes.length * 6.5}rem`,
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr))",
           }}
         >
           {nodes.map((node, index) => {
@@ -168,7 +167,7 @@ function FlowGist({ content }: { content: SlideContent }) {
           {content.gist.caption}
         </figcaption>
 
-        <ol className="mt-4 flex flex-col">
+        <ol className="mt-2 flex min-h-0 flex-1 flex-col justify-evenly">
           {nodes.map((node, index) => (
             <Fragment key={node.step.id}>
               <ArrayNode step={node.step} />

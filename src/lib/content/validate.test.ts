@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import patternRaw from "../../../content/patterns/cyclic-sort.json";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
+import cyclePatternRaw from "../../../content/patterns/cycle-detection.json";
 import missingRaw from "../../../content/problems/missing-number.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
@@ -8,9 +9,10 @@ import mismatchRaw from "../../../content/problems/set-mismatch.json";
 import positiveRaw from "../../../content/problems/first-missing-positive.json";
 import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
+import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import { validateContentSet } from "./validate";
 
-const patterns = [patternRaw, countingPatternRaw];
+const patterns = [patternRaw, countingPatternRaw, cyclePatternRaw];
 const problems = [
   missingRaw,
   disappearedRaw,
@@ -19,12 +21,22 @@ const problems = [
   positiveRaw,
   majorityRaw,
   majorityTwoRaw,
+  duplicatesRaw,
 ];
 
 describe("validateContentSet", () => {
   it("indexes every checked-in pattern family", () => {
     const index = validateContentSet(patterns, problems);
-    expect(index.patternBySlug.get("cyclic-sort")?.problemSlugs).toHaveLength(5);
+    expect(index.patternBySlug.get("cyclic-sort")?.problemSlugs).toEqual([
+      "first-missing-positive",
+      "find-all-duplicates",
+      "find-all-numbers-disappeared",
+      "missing-number",
+      "set-mismatch",
+    ]);
+    expect(index.patternBySlug.get("cycle-detection")?.problemSlugs).toEqual([
+      "find-duplicate-number",
+    ]);
     expect(index.patternBySlug.get("array-counting")?.problemSlugs).toEqual([
       "majority-element",
       "majority-element-ii",
@@ -32,6 +44,7 @@ describe("validateContentSet", () => {
     expect(index.patterns.map((pattern) => pattern.slug)).toEqual([
       "array-counting",
       "cyclic-sort",
+      "cycle-detection",
     ]);
     expect(
       index.problems
@@ -42,16 +55,48 @@ describe("validateContentSet", () => {
       index.problems
         .filter((problem) => problem.patternSlug === "cyclic-sort")
         .map((problem) => problem.number),
-    ).toEqual([41, 448, 287, 268, 645]);
+    ).toEqual([41, 442, 448, 268, 645]);
+    expect(
+      index.problems
+        .filter((problem) => problem.patternSlug === "cycle-detection")
+        .map((problem) => problem.number),
+    ).toEqual([287]);
+    expect(index.learningSequence.map((entry) => entry.slug)).toEqual([
+      "array-counting",
+      "majority-element",
+      "majority-element-ii",
+      "cyclic-sort",
+      "first-missing-positive",
+      "find-all-duplicates",
+      "find-all-numbers-disappeared",
+      "cycle-detection",
+      "find-duplicate-number",
+      "missing-number",
+      "set-mismatch",
+    ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
   });
 
   it("rejects duplicate problem numbers", () => {
-    const duplicateNumber = { ...positiveRaw, slug: "another-positive", number: 268 };
+    const duplicateNumber = {
+      ...positiveRaw,
+      slug: "another-positive",
+      number: 268,
+      sequenceOrder: 999,
+      catalogRole: "extension" as const,
+      source: null,
+    };
     expect(() => validateContentSet(patterns, [...problems, duplicateNumber])).toThrow(
       "Duplicate problem number",
     );
+  });
+
+  it("rejects duplicate learning sequence positions", () => {
+    const broken = { ...positiveRaw, sequenceOrder: majorityRaw.sequenceOrder };
+    expect(() => validateContentSet(patterns, [...problems.filter(
+      (problem) => problem.slug !== positiveRaw.slug,
+    ), broken])).toThrow("Duplicate learning sequence order");
   });
 
   it("rejects broken pointer references", () => {

@@ -3,7 +3,15 @@
   "slug": "find-all-numbers-disappeared",
   "title": "Find All Disappeared Numbers",
   "number": 448,
-  "playlistOrder": 2,
+  "playlistOrder": 3,
+  "sequenceOrder": 7,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 205,
+    "pattern": "specific range array (cyclic sort)"
+  },
   "leetcodeUrl": "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Easy",

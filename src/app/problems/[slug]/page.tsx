@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SlideDeck } from "@/components/slides/slide-deck";
 import { getContentIndex } from "@/lib/content/loader";
+import { getSlideNavigation } from "@/lib/content/navigation";
 import { highlightCode } from "@/lib/highlight";
 import { absoluteUrl } from "@/lib/site";
 
@@ -35,5 +36,11 @@ export default async function ProblemPage({
   if (!problem) notFound();
 
   const highlightedCode = await highlightCode(problem.template.code);
-  return <SlideDeck content={problem} highlightedCode={highlightedCode} />;
+  return (
+    <SlideDeck
+      content={problem}
+      highlightedCode={highlightedCode}
+      navigation={getSlideNavigation(index, problem.slug)}
+    />
+  );
 }

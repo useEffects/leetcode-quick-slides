@@ -40,8 +40,27 @@ export function validateContentSet(
   const parsedProblems = rawProblems.map((entry) => problemSchema.parse(entry));
 
   assertUnique([...parsedPatterns, ...parsedProblems].map((entry) => entry.slug), "slug");
+  assertUnique(
+    [...parsedPatterns, ...parsedProblems].map((entry) => entry.sequenceOrder),
+    "learning sequence order",
+  );
   assertUnique(parsedPatterns.map((entry) => entry.playlistOrder), "pattern playlist order");
   assertUnique(parsedProblems.map((entry) => entry.number), "problem number");
+  assertUnique(
+    parsedProblems
+      .filter((entry) => entry.source?.order !== undefined)
+      .map((entry) => entry.source!.order!),
+    "source problem order",
+  );
+
+  for (const entry of [...parsedPatterns, ...parsedProblems]) {
+    if (entry.catalogRole === "canonical" && entry.source === null) {
+      throw new Error(`${entry.slug} is canonical but has no source metadata`);
+    }
+    if (entry.catalogRole === "extension" && entry.source !== null) {
+      throw new Error(`${entry.slug} is an extension but claims source metadata`);
+    }
+  }
 
   const patternBySlug = new Map<string, PatternContent>(
     parsedPatterns.map((pattern) => [pattern.slug, pattern]),
@@ -112,6 +131,9 @@ export function validateContentSet(
         (patternOrder.get(right.patternSlug) ?? 0) ||
       left.playlistOrder - right.playlistOrder,
   );
+  const learningSequence = [...parsedPatterns, ...parsedProblems].sort(
+    (left, right) => left.sequenceOrder - right.sequenceOrder,
+  );
 
-  return { patterns, problems, patternBySlug, problemBySlug };
+  return { patterns, problems, learningSequence, patternBySlug, problemBySlug };
 }
