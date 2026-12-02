@@ -77,8 +77,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Keep canonical source entries before locally useful extensions. Mark extensions
   explicitly and never present them as source-order problems.
 - Do not invent a pattern template for a standalone source entry. If the user asks for
-  only the problem slide, use `patternSlug: null`, keep it in `sequenceOrder`, and show
-  it in the Standalone catalog section.
+  only the problem slide, use `patternSlug: null` and keep it in `sequenceOrder`.
+  Render consecutive pattern-less problems as one unlabelled problem block between the
+  surrounding categories; never add a "Standalone" heading or description.
 - Keep each pattern's `problemSlugs` in ascending `playlistOrder`.
 - Never rely on file names, problem numbers, difficulty, or titles for display order.
 

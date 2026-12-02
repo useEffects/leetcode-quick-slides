@@ -83,8 +83,8 @@ export function CatalogClient({
             key: "standalone",
             order: Math.min(...standalone.map((problem) => problem.sequenceOrder)),
             pattern: null,
-            title: "Standalone",
-            summary: "Source-ordered array problems that do not need a reusable pattern template.",
+            title: "",
+            summary: "",
             problems: standalone,
           }]
         : []),
@@ -136,24 +136,25 @@ export function CatalogClient({
               (problem) => problem.catalogRole === "extension",
             );
 
+            if (!section.pattern) {
+              return (
+                <section key={section.key} aria-label="Source-ordered problems">
+                  <ProblemList problems={canonical} />
+                </section>
+              );
+            }
+
             return (
               <section key={section.key} aria-labelledby={`${section.key}-title`}>
                 <header className="mb-2 flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    {section.pattern ? (
-                      <Link
-                        href={`/patterns/${section.pattern.slug}`}
-                        className="inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline"
-                      >
-                        <PatternIcon slug={section.pattern.slug} />
-                        <span id={`${section.key}-title`}>{section.title}</span>
-                      </Link>
-                    ) : (
-                      <div className="inline-flex items-center gap-2 font-semibold">
-                        <RefreshCcw className="size-4" aria-hidden="true" />
-                        <span id={`${section.key}-title`}>{section.title}</span>
-                      </div>
-                    )}
+                    <Link
+                      href={`/patterns/${section.pattern.slug}`}
+                      className="inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                    >
+                      <PatternIcon slug={section.pattern.slug} />
+                      <span id={`${section.key}-title`}>{section.title}</span>
+                    </Link>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {section.summary}
                     </p>
