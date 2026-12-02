@@ -12,26 +12,57 @@ function hashSeed(value: string) {
   return hash || 1;
 }
 
-function InlineHelperText({ text }: { text: string }) {
+function splitHighlightParts(text: string) {
+  const parts: Array<{ text: string; highlighted: boolean }> = [];
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    const start = text.indexOf("[[", cursor);
+    if (start === -1) {
+      parts.push({ text: text.slice(cursor), highlighted: false });
+      break;
+    }
+
+    if (start > cursor) {
+      parts.push({ text: text.slice(cursor, start), highlighted: false });
+    }
+
+    let runStart = start + 2;
+    while (runStart < text.length - 1) {
+      if (text[runStart] === "]" && text[runStart + 1] === "]") {
+        let runEnd = runStart + 2;
+        while (text[runEnd] === "]") runEnd += 1;
+        const closeStart = runEnd - 2;
+        parts.push({
+          text: text.slice(start + 2, closeStart),
+          highlighted: true,
+        });
+        cursor = runEnd;
+        break;
+      }
+      runStart += 1;
+    }
+
+    if (cursor <= start) {
+      parts.push({ text: text.slice(start), highlighted: false });
+      break;
+    }
+  }
+
+  return parts;
+}
+
+function PlainHelperText({ text, keyPrefix }: { text: string; keyPrefix: number }) {
   const parts = text.split(
-    /(\[\[.*?\]\]|→|\b(?:candidate\d*|count\d*|correct_index|slow|fast|Answer)\b|slot\s+\d+|nums(?:\[[^\]]+\])?)/gi,
+    /(→|\b(?:candidate\d*|count\d*|correct_index|slow|fast|Answer)\b|slot\s+\d+|nums(?:\[[^\]]+\])?)/gi,
   );
 
   return parts.map((part, index) => {
-    if (part.startsWith("[[") && part.endsWith("]]")) {
-      return (
-        <strong
-          key={index}
-          className="rounded-sm bg-primary/12 px-1 font-semibold text-primary"
-        >
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
+    const key = `${keyPrefix}-${index}`;
 
     if (part === "→") {
       return (
-        <span key={index} className="px-0.5 font-semibold text-primary">
+        <span key={key} className="px-0.5 font-semibold text-primary">
           {part}
         </span>
       );
@@ -43,13 +74,32 @@ function InlineHelperText({ text }: { text: string }) {
       )
     ) {
       return (
-        <code key={index} className="font-mono font-semibold text-foreground">
+        <code key={key} className="font-mono font-semibold text-foreground">
           {part}
         </code>
       );
     }
 
     return part;
+  });
+}
+
+function InlineHelperText({ text }: { text: string }) {
+  const parts = splitHighlightParts(text);
+
+  return parts.map((part, index) => {
+    if (part.highlighted) {
+      return (
+        <strong
+          key={index}
+          className="rounded-sm bg-primary/12 px-1 font-semibold text-primary"
+        >
+          {part.text}
+        </strong>
+      );
+    }
+
+    return <PlainHelperText key={index} text={part.text} keyPrefix={index} />;
   });
 }
 

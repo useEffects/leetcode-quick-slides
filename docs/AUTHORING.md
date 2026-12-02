@@ -44,6 +44,8 @@ The route is generated at `/problems/<slug>`.
   highlighted snapshot rather than only an omitted transition.
 - Write helper text as separated execution clauses. Use `[[decisive phrase]]` for the
   one highlighted insight; the shared renderer formats variables, arrows, and spacing.
+- Highlight markers may contain bracketed values (`[[Answer = [1]]]`); verify the
+  rendered text has no extra closing bracket.
 - Prefer three `flow` snapshots and write exact omitted execution order in
   `transition`. Use `timeline` only if three snapshots cannot preserve timing.
 - Keep only decision-changing snapshots. Routine iterations belong in one concise

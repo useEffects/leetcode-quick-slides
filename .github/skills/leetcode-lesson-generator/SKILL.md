@@ -34,6 +34,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
   spacing between clauses, monospace variable names, emphasized arrows/operators, and
   one highlighted decisive phrase. Each transition must name the input, changed state,
   unchanged state, and reason when those facts matter.
+- Keep `[[...]]` highlight markers balanced around the complete value, including nested
+  array brackets such as `[[Answer = [1]]]`; visually verify that no marker bracket
+  leaks into the rendered slide.
 - For vote/cancellation algorithms, keep candidate identity separate from vote balance.
   A decrement that makes a count zero does **not** immediately replace the candidate.
   Adoption happens only on a later iteration whose incoming count is already zero.
