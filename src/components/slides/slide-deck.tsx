@@ -121,10 +121,10 @@ function RevisionNotes({ content }: { content: SlideContent }) {
 
         <div className="lg:col-span-4">
           <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
-            Recognition
+            Signals
           </h3>
           <ol className="mt-1.5 space-y-0.5">
-            {content.approaches.hints.map((hint, index) => (
+            {content.approaches.hints.slice(0, 2).map((hint, index) => (
               <li key={hint} className="text-[0.58rem] leading-snug text-muted-foreground">
                 <span className="mr-1 font-mono text-foreground">{index + 1}.</span>
                 {hint}
@@ -133,10 +133,10 @@ function RevisionNotes({ content }: { content: SlideContent }) {
           </ol>
 
           <h3 className="mt-2 text-[0.62rem] font-semibold uppercase tracking-wider">
-            Alternatives
+            Tradeoffs
           </h3>
           <div className="mt-1 space-y-0.5">
-            {content.approaches.alternatives.map((alternative) => (
+            {content.approaches.alternatives.slice(0, 2).map((alternative) => (
               <p key={alternative.name} className="text-[0.58rem] leading-snug text-muted-foreground">
                 <strong className="text-foreground">{alternative.name}:</strong>{" "}
                 {alternative.verdict}
@@ -165,10 +165,10 @@ function RevisionNotes({ content }: { content: SlideContent }) {
           </div>
 
           <h3 className="mt-2 text-[0.62rem] font-semibold uppercase tracking-wider">
-            Twists
+            Interview
           </h3>
           <div className="mt-1 grid gap-x-3 gap-y-1 sm:grid-cols-2">
-            {content.interviewQuestions.map((item) => (
+            {content.interviewQuestions.slice(0, 2).map((item) => (
               <div key={item.question}>
                 <p className="text-[0.59rem] font-semibold leading-snug">{item.question}</p>
                 <p className="text-[0.56rem] leading-snug text-muted-foreground">

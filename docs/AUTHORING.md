@@ -35,10 +35,17 @@ The route is generated at `/problems/<slug>`.
 - Keep arrays short enough to remain readable on a laptop slide.
 - Preserve chronological state. Never merge transitions if doing so changes when a
   variable is updated.
-- Use `layout: "timeline"` plus `variables.before` and `variables.after` when update
-  timing is essential.
+- Prefer three `flow` snapshots and write exact omitted execution order in
+  `transition`. Use `timeline` only if three snapshots cannot preserve timing.
 - For vote algorithms, a count reaching zero does not change the candidate immediately;
   candidate adoption occurs only when the next iteration starts with an empty slot.
+
+## Revision density
+
+- Slides are for five-second revision, not first-time study.
+- Keep visible notes to three approach lines, two signals, two tradeoffs, a concise
+  complexity proof, and two interview questions.
+- Prefer state arrows and short fragments. Remove duplicated prose.
 
 ## Validation
 

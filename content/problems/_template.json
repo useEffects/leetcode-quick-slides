@@ -32,6 +32,7 @@
       {
         "id": "start",
         "label": "Start",
+        "transition": "Start state",
         "description": "Initial state.",
         "array": [1, 2],
         "activeIndices": [0],
@@ -42,6 +43,7 @@
       {
         "id": "done",
         "label": "Done",
+        "transition": "Transform to result",
         "description": "Final state.",
         "array": [1, 2],
         "activeIndices": [],

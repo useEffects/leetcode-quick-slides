@@ -8,6 +8,7 @@ const slugSchema = z
 const gistNodeSchema = z.object({
   id: slugSchema,
   label: z.string().min(1),
+  transition: z.string().min(1).optional(),
   description: z.string().min(1),
   array: z.array(z.number().int()).min(1),
   activeIndices: z.array(z.number().int().nonnegative()).default([]),

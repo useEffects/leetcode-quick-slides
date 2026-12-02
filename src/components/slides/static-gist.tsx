@@ -28,7 +28,7 @@ function getArrowLabel(
 ) {
   return steps
     .slice(fromIndex + 1, toIndex + 1)
-    .map((step) => step.label)
+    .map((step) => step.transition ?? step.label)
     .join(" · ");
 }
 
@@ -112,14 +112,24 @@ function TimelineGist({ content }: { content: SlideContent }) {
                 <p className="mt-0.5 text-[0.6rem] font-semibold leading-tight">
                   {node.label}
                 </p>
-                <dl className="mt-1 space-y-0.5">
-                  {Object.entries(node.variables).map(([label, value]) => (
-                    <div key={label} className="text-[0.5rem] leading-tight">
-                      <dt className="inline text-muted-foreground">{label}: </dt>
-                      <dd className="inline font-mono">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                {node.variables.before && node.variables.after ? (
+                  <p className="mt-1 font-mono text-[0.48rem] leading-tight">
+                    <span className="text-muted-foreground">
+                      {node.variables.before}
+                    </span>
+                    <span className="mx-1 text-primary">→</span>
+                    <span>{node.variables.after}</span>
+                  </p>
+                ) : (
+                  <dl className="mt-1 space-y-0.5">
+                    {Object.entries(node.variables).map(([label, value]) => (
+                      <div key={label} className="text-[0.5rem] leading-tight">
+                        <dt className="inline text-muted-foreground">{label}: </dt>
+                        <dd className="inline font-mono">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 {index < nodes.length - 1 ? (
                   <span
                     className="absolute -right-1.5 top-1/2 z-10 -translate-y-1/2 text-primary"
@@ -186,13 +196,13 @@ function FlowGist({ content }: { content: SlideContent }) {
             <Fragment key={node.step.id}>
               <ArrayNode step={node.step} />
               {index < nodes.length - 1 ? (
-                <li className="max-w-24 shrink-0 text-center" aria-label={`Then ${getArrowLabel(
+                <li className="max-w-32 shrink-0 text-center" aria-label={`Then ${getArrowLabel(
                   content.gist.nodes,
                   node.sourceIndex,
                   nodes[index + 1].sourceIndex,
                 )}`}>
                   <span className="block text-lg text-primary" aria-hidden="true">→</span>
-                  <span className="text-[0.52rem] leading-tight text-muted-foreground">
+                  <span className="text-[0.56rem] leading-tight text-muted-foreground">
                     {getArrowLabel(
                       content.gist.nodes,
                       node.sourceIndex,

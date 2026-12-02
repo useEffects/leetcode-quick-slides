@@ -41,105 +41,42 @@
     ]
   },
   "gist": {
-    "layout": "timeline",
-    "caption": "Process [2,2,1,1,1,2,2] in order; candidate changes only when an iteration starts with count == 0.",
+    "layout": "flow",
+    "caption": "Three snapshots are enough when each arrow states the omitted vote transitions.",
     "nodes": [
       {
-        "id": "first-two",
-        "label": "Adopt 2",
-        "description": "The iteration starts with count zero, so candidate becomes 2 before its vote.",
+        "id": "two-leading",
+        "label": "2 leads",
+        "description": "The first two values adopt candidate 2 and raise count to 2.",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "activeIndices": [0],
-        "placedIndices": [],
-        "pointers": { "i": 0 },
-        "variables": {
-          "before": "candidate=None · count=0",
-          "after": "candidate=2 · count=1"
-        },
-        "note": "candidate = 2 · count = 1"
-      },
-      {
-        "id": "second-two",
-        "label": "2 votes up",
-        "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "num matches candidate, so count increases.",
-        "activeIndices": [1],
+        "activeIndices": [0, 1],
         "placedIndices": [],
         "pointers": { "i": 1 },
-        "variables": {
-          "before": "candidate=2 · count=1",
-          "after": "candidate=2 · count=2"
-        },
+        "variables": {},
         "note": "candidate = 2 · count = 2"
       },
       {
-        "id": "first-one",
-        "label": "1 cancels",
+        "id": "one-adopted",
+        "label": "1 takes over",
+        "transition": "1: count 2→1 · 1: 1→0 (candidate stays 2) · next 1 adopts candidate 1",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "num differs, so count falls but candidate remains 2.",
-        "activeIndices": [2],
-        "placedIndices": [],
-        "pointers": { "i": 2 },
-        "variables": {
-          "before": "candidate=2 · count=2",
-          "after": "candidate=2 · count=1"
-        },
-        "note": "candidate = 2 · count = 1"
-      },
-      {
-        "id": "second-one",
-        "label": "Count reaches 0",
-        "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "This 1 cancels the last vote; candidate is still 2 after processing.",
-        "activeIndices": [3],
-        "placedIndices": [],
-        "pointers": { "i": 3 },
-        "variables": {
-          "before": "candidate=2 · count=1",
-          "after": "candidate=2 · count=0"
-        },
-        "note": "candidate stays 2 · count = 0"
-      },
-      {
-        "id": "third-one",
-        "label": "Now adopt 1",
-        "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "The new iteration begins with count zero, so candidate changes now.",
-        "activeIndices": [4],
+        "description": "Candidate changes only on the third 1, whose iteration begins with count zero.",
+        "activeIndices": [2, 3, 4],
         "placedIndices": [],
         "pointers": { "i": 4 },
-        "variables": {
-          "before": "candidate=2 · count=0",
-          "after": "candidate=1 · count=1"
-        },
+        "variables": {},
         "note": "candidate = 1 · count = 1"
       },
       {
-        "id": "next-two",
-        "label": "2 cancels",
+        "id": "two-wins",
+        "label": "2 wins",
+        "transition": "2: count 1→0 (candidate stays 1) · next 2 adopts candidate 2",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "num differs from candidate 1, so count returns to zero.",
-        "activeIndices": [5],
-        "placedIndices": [],
-        "pointers": { "i": 5 },
-        "variables": {
-          "before": "candidate=1 · count=1",
-          "after": "candidate=1 · count=0"
-        },
-        "note": "candidate stays 1 · count = 0"
-      },
-      {
-        "id": "final-two",
-        "label": "Adopt 2 again",
-        "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "The final iteration starts at zero, so candidate becomes 2.",
-        "activeIndices": [6],
+        "description": "The final iteration adopts candidate 2 and leaves one unmatched vote.",
+        "activeIndices": [5, 6],
         "placedIndices": [],
         "pointers": { "i": 6 },
-        "variables": {
-          "before": "candidate=1 · count=0",
-          "after": "candidate=2 · count=1"
-        },
+        "variables": {},
         "note": "Answer = 2"
       }
     ]

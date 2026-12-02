@@ -24,9 +24,13 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - For vote/cancellation algorithms, keep candidate identity separate from vote balance.
   A decrement that makes a count zero does **not** immediately replace the candidate.
   Adoption happens only on a later iteration whose incoming count is already zero.
-- Use `gist.layout: "timeline"` with `variables.before` and `variables.after` whenever
-  update timing matters. Use `flow` only when representative transformations can be
-  omitted without changing algorithm semantics.
+- Default to three representative `flow` snapshots for quick revision. Put every
+  omitted state change in the connecting node's `transition` text in exact execution
+  order.
+- When timing matters, an arrow must explicitly say which input changes a count, which
+  candidate remains unchanged, and which later input performs adoption.
+- Use `gist.layout: "timeline"` with `variables.before` and `variables.after` only when
+  the exact chronology cannot be expressed clearly between three snapshots.
 - Keep static diagrams concise: input, decisive state changes, guards/skips, and result.
 
 ## Ordering
@@ -37,6 +41,13 @@ templates. Run `npm run validate:content` before considering the lesson complete
 
 ## Explanations
 
+- This product is for revision and quick glance, not first-time study material.
+- Optimize every rendered slide for a five-second scan. Include only facts needed to
+  reconstruct the solution.
+- Default visible limits: three approach one-liners, two recognition signals, two
+  alternative tradeoffs, one concise time/space proof, and two interview twists.
+- Prefer equations, state transitions, arrows, and short fragments over prose.
+- Delete duplicated explanations rather than rephrasing them in another section.
 - Explain recognition signals, brute force, improved baseline, optimal approach,
   alternatives, time/space proof, and common interviewer twists.
 - Use the exact personalized variable names from code in Notes and Complexity text.

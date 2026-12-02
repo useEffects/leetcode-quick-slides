@@ -69,18 +69,32 @@ describe("validateContentSet", () => {
     );
   });
 
-  it("preserves Boyer-Moore candidate timing in timeline gists", () => {
+  it("preserves Boyer-Moore candidate timing in compressed arrows", () => {
     const majorityNodes = majorityRaw.gist.nodes;
-    const secondOne = majorityNodes.find((node) => node.id === "second-one");
-    const thirdOne = majorityNodes.find((node) => node.id === "third-one");
-    expect(secondOne?.variables.after).toBe("candidate=2 · count=0");
-    expect(thirdOne?.variables.before).toBe("candidate=2 · count=0");
-    expect(thirdOne?.variables.after).toBe("candidate=1 · count=1");
+    const adoption = majorityNodes.find((node) => node.id === "one-adopted");
+    const final = majorityNodes.find((node) => node.id === "two-wins");
+    expect(adoption?.transition).toContain(
+      "1: 1→0 (candidate stays 2)",
+    );
+    expect(adoption?.transition).toContain(
+      "next 1 adopts candidate 1",
+    );
+    expect(final?.transition).toContain(
+      "2: count 1→0 (candidate stays 1)",
+    );
+    expect(final?.transition).toContain(
+      "next 2 adopts candidate 2",
+    );
 
     const majorityTwoNodes = majorityTwoRaw.gist.nodes;
-    const cancellation = majorityTwoNodes.find((node) => node.id === "three-cancels");
-    const refill = majorityTwoNodes.find((node) => node.id === "second-one");
-    expect(cancellation?.variables.after).toBe("c1=1/0 · c2=2/0");
-    expect(refill?.variables.before).toBe("c1=1/0 · c2=2/0");
+    const cancellation = majorityTwoNodes.find(
+      (node) => node.id === "both-counts-zero",
+    );
+    const refill = majorityTwoNodes.find(
+      (node) => node.id === "verify-survivors",
+    );
+    expect(cancellation?.transition).toContain("candidates stay 1 and 2");
+    expect(refill?.transition).toContain("next 1 refills slot 1");
+    expect(refill?.transition).toContain("next 2 refills slot 2");
   });
 });
