@@ -1,6 +1,6 @@
 # LeetCode Quick Slides
 
-Single-screen, visual revision sheets for algorithm patterns and their problem variants. The initial collection covers Cyclic Sort.
+Single-screen, visual revision sheets for algorithm patterns and their problem variants. The collection currently covers Cyclic Sort and Array Counting.
 
 GitHub Pages target: [https://useeffects.github.io/leetcode-quick-slides/](https://useeffects.github.io/leetcode-quick-slides/)
 

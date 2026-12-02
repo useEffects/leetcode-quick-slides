@@ -1,0 +1,145 @@
+{
+  "kind": "pattern",
+  "slug": "array-counting",
+  "title": "Array Counting",
+  "summary": "Cancel different values so only frequency candidates survive, then verify when the threshold allows multiple candidates.",
+  "topics": ["arrays", "counting", "boyer-moore"],
+  "problemSlugs": ["majority-element", "majority-element-ii"],
+  "question": "Can repeated values outvote all competing values without storing a full frequency map?",
+  "target": [
+    "Reserve the maximum number of candidates allowed by the threshold.",
+    "Increment a matching candidate; otherwise consume an empty slot.",
+    "When every slot disagrees, decrement all counts to cancel one occurrence each.",
+    "Verify surviving candidates unless the problem guarantees the answer exists."
+  ],
+  "signals": [
+    "Need values occurring more than n/2 or n/3 times",
+    "Constant auxiliary space is requested",
+    "Only a bounded number of values can exceed the threshold",
+    "A second pass can verify candidates"
+  ],
+  "invariant": {
+    "statement": "Removing one occurrence of each competing value cannot remove a true value whose frequency is above the threshold.",
+    "formula": "\\text{frequency}>n/k\\Rightarrow\\text{at most }k-1\\text{ candidates}",
+    "mapping": [
+      { "label": "> n/2", "value": "1 candidate slot" },
+      { "label": "> n/3", "value": "2 candidate slots" },
+      { "label": "mismatch", "value": "cancel one from every slot" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def majority_candidate(nums):\n    count = 0\n    candidate = None\n\n    for i, num in enumerate(nums):\n        # An empty slot adopts the current num as its candidate.\n        if count == 0:\n            candidate = num\n\n        # Matching values vote up; different values cancel one vote.\n        count += 1 if candidate == num else -1\n\n    return candidate",
+    "rules": [
+      "A threshold above n/k needs at most k - 1 candidate slots.",
+      "Check existing candidates before filling an empty slot.",
+      "Verify candidates when existence is not guaranteed."
+    ]
+  },
+  "gist": {
+    "caption": "Cancel different values in [2,2,1,1,1,2,2]; the majority candidate survives.",
+    "nodes": [
+      {
+        "id": "candidate-two",
+        "label": "candidate = 2",
+        "description": "count is zero, so the first num becomes candidate.",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "activeIndices": [0],
+        "placedIndices": [],
+        "pointers": { "i": 0 },
+        "note": "candidate = 2 · count = 1"
+      },
+      {
+        "id": "cancel-pairs",
+        "label": "Cancel 2 vs 1",
+        "description": "Different values decrement count; paired opposition disappears.",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "activeIndices": [2, 3],
+        "placedIndices": [],
+        "pointers": { "i": 3 },
+        "note": "count returns to 0"
+      },
+      {
+        "id": "candidate-survives",
+        "label": "2 survives",
+        "description": "After all cancellations, the remaining candidate is 2.",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "activeIndices": [5, 6],
+        "placedIndices": [],
+        "pointers": { "i": 6 },
+        "note": "candidate = 2"
+      }
+    ]
+  },
+  "apply": [
+    "Derive candidate-slot count from the frequency threshold.",
+    "Cancel only when num matches no candidate and no slot is empty.",
+    "Verify each survivor if the prompt does not guarantee validity."
+  ],
+  "finalScan": [
+    "For > n/2 with a guaranteed answer, return candidate directly.",
+    "For > n/3, count candidate1 and candidate2 and keep only frequencies above floor(n/3)."
+  ],
+  "pitfalls": [
+    "Treating the remaining candidate count as its real frequency.",
+    "Filling an empty slot before checking whether num matches another candidate.",
+    "Skipping candidate verification for the n/3 variant."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "For each distinct value, scan nums again to count its frequency.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Build a frequency map and compare each count with the threshold.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use bounded candidate slots and cancellation; verify only the survivors.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "More than n/2 permits at most one answer.",
+      "More than n/3 permits at most two answers.",
+      "Different values can be paired and removed without eliminating a true majority.",
+      "Candidate counts are cancellation balances, not frequencies."
+    ],
+    "alternatives": [
+      {
+        "name": "Frequency map",
+        "verdict": "Simpler and linear, but uses O(n) extra space."
+      },
+      {
+        "name": "Sorting",
+        "verdict": "Groups equal values, but costs O(n log n) and may mutate nums."
+      },
+      {
+        "name": "Quickselect",
+        "verdict": "Can locate the n/2 majority position, but does not naturally return all n/3 answers."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why can different values cancel?",
+      "answer": "A true > n/k value has more occurrences than all but k - 1 competing groups, so equal cancellation cannot remove every occurrence."
+    },
+    {
+      "question": "Is count the candidate frequency?",
+      "answer": "No. count is the unmatched vote balance after cancellation; use nums.count or another pass for real frequency."
+    },
+    {
+      "question": "How many candidate slots are needed?",
+      "answer": "At most k - 1 values can occur more than n/k times, so reserve k - 1 slots."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "Candidate selection scans nums once; optional verification scans it once more, so total work remains linear.",
+    "spaceWhy": "The number of candidate/count variables is fixed by the constant threshold denominator."
+  }
+}

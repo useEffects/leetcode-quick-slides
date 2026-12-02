@@ -1,0 +1,148 @@
+{
+  "kind": "problem",
+  "slug": "majority-element-ii",
+  "title": "Majority Element II",
+  "number": 229,
+  "leetcodeUrl": "https://leetcode.com/problems/majority-element-ii/",
+  "patternSlug": "array-counting",
+  "difficulty": "Medium",
+  "status": "advanced",
+  "topics": ["arrays", "counting", "boyer-moore"],
+  "question": "Which values occur more than floor(n/3) times? There can be at most two.",
+  "target": [
+    "Track two distinct candidates and two vote balances.",
+    "Match existing candidates before filling an empty slot.",
+    "A third distinct num decrements both counts.",
+    "Verify both surviving candidates against floor(n/3)."
+  ],
+  "signals": [
+    "Threshold is more than n/3",
+    "Need every qualifying value",
+    "At most two answers can exist",
+    "Candidates must be verified"
+  ],
+  "invariant": {
+    "statement": "Cancelling one occurrence from three distinct values preserves every value that occurs more than n/3 times.",
+    "formula": "\\text{freq}(x)>n/3\\Rightarrow\\text{at most two candidates}",
+    "mapping": [
+      { "label": "match candidate1", "value": "count1 += 1" },
+      { "label": "match candidate2", "value": "count2 += 1" },
+      { "label": "third value", "value": "count1 -= 1; count2 -= 1" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def majorityElement(self, nums: list[int]) -> list[int]:\n        count1 = count2 = 0\n        candidate1 = candidate2 = None\n\n        for i, num in enumerate(nums):\n            # Fill an empty slot only when num is not the other candidate.\n            if count1 == 0 and num != candidate2:\n                candidate1 = num\n\n            elif count2 == 0 and num != candidate1:\n                candidate2 = num\n\n            # Existing candidates receive votes before cancellation.\n            if num == candidate1:\n                count1 += 1\n\n            elif num == candidate2:\n                count2 += 1\n\n            else:\n                # num differs from both candidates: cancel one of each.\n                count1 -= 1\n                count2 -= 1\n\n        # Survivors are only candidates; verify their real frequencies.\n        ans = []\n        threshold = floor(len(nums) / 3)\n\n        if nums.count(candidate1) > threshold:\n            ans.append(candidate1)\n\n        if nums.count(candidate2) > threshold:\n            ans.append(candidate2)\n\n        return ans",
+    "rules": [
+      "Keep candidate1 and candidate2 distinct.",
+      "Check candidate matches before the shared cancellation case.",
+      "Always verify both candidates."
+    ]
+  },
+  "gist": {
+    "caption": "Use two candidate slots for [1,2,3,1,2,1,1]; cancel triples, then verify.",
+    "nodes": [
+      {
+        "id": "fill-two-slots",
+        "label": "Fill 1 and 2",
+        "description": "The first two distinct nums occupy candidate1 and candidate2.",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "activeIndices": [0, 1],
+        "placedIndices": [],
+        "pointers": { "i": 1 },
+        "note": "candidate1 = 1 · candidate2 = 2"
+      },
+      {
+        "id": "cancel-three",
+        "label": "3 cancels both",
+        "description": "num = 3 matches neither candidate, so both counts decrement.",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "i": 2 },
+        "note": "count1 = 0 · count2 = 0"
+      },
+      {
+        "id": "verify-one",
+        "label": "Verify survivors",
+        "description": "Count candidate1 and candidate2 in nums.",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "activeIndices": [0, 3, 5, 6],
+        "placedIndices": [],
+        "pointers": { "i": 6 },
+        "note": "1 occurs 4 > floor(7/3) · Answer = [1]"
+      }
+    ]
+  },
+  "apply": [
+    "Use two slots because more than n/3 permits at most two answers.",
+    "Keep candidates distinct while reusing zero-count slots.",
+    "Verify with nums.count because survivors are not guaranteed majorities."
+  ],
+  "finalScan": [
+    "threshold = floor(len(nums) / 3).",
+    "Append each candidate whose actual count is greater than threshold."
+  ],
+  "pitfalls": [
+    "Allowing candidate1 and candidate2 to become equal.",
+    "Decrementing counts before checking whether num matches a candidate.",
+    "Returning both survivors without a verification pass."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "For each distinct num, scan nums to count its occurrences.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Count frequencies in a dictionary and filter values above n/3.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Extended Boyer–Moore keeps two candidates, then verifies them.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "Three values cannot each occur more than n/3 times.",
+      "Therefore only two candidate slots are necessary.",
+      "A third distinct value cancels one vote from both slots.",
+      "Surviving balances do not prove the real threshold."
+    ],
+    "alternatives": [
+      {
+        "name": "Hash map",
+        "verdict": "Straightforward O(n) time, but O(n) extra space."
+      },
+      {
+        "name": "Sorting",
+        "verdict": "Candidates cluster near one-third positions, but sorting costs O(n log n) and still needs verification."
+      },
+      {
+        "name": "One candidate slot",
+        "verdict": "Insufficient because two different values may both exceed n/3."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why exactly two candidate slots?",
+      "answer": "At most two distinct values can each occupy more than one third of an array."
+    },
+    {
+      "question": "Why must the candidates remain distinct?",
+      "answer": "If both slots hold the same value, one real candidate can be lost and vote accounting becomes invalid."
+    },
+    {
+      "question": "Why is verification mandatory?",
+      "answer": "Cancellation guarantees only that every true answer is among the survivors; a survivor may still occur at or below n/3."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "Candidate selection is one pass and two nums.count verifications add at most two more linear passes.",
+    "spaceWhy": "Only two candidates, two counts, the answer list of at most two values, and scalar loop variables are stored."
+  }
+}

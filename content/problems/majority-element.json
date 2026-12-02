@@ -1,0 +1,147 @@
+{
+  "kind": "problem",
+  "slug": "majority-element",
+  "title": "Majority Element",
+  "number": 169,
+  "leetcodeUrl": "https://leetcode.com/problems/majority-element/",
+  "patternSlug": "array-counting",
+  "difficulty": "Easy",
+  "status": "core",
+  "topics": ["arrays", "counting", "boyer-moore"],
+  "question": "Which value appears more than half of nums? The constraints guarantee one exists.",
+  "target": [
+    "Track one candidate and its unmatched vote count.",
+    "When count reaches zero, let the current num become candidate.",
+    "Matching nums vote up; different nums cancel one vote.",
+    "Return the surviving candidate because existence is guaranteed."
+  ],
+  "signals": [
+    "One value occurs more than n/2 times",
+    "The majority is guaranteed to exist",
+    "O(1) auxiliary space is preferred",
+    "Only one candidate can cross the threshold"
+  ],
+  "invariant": {
+    "statement": "Cancelling one candidate occurrence with one different value preserves the identity of a guaranteed strict majority.",
+    "formula": "\\text{freq}(x)>n/2\\Rightarrow\\text{one candidate slot}",
+    "mapping": [
+      { "label": "count = 0", "value": "candidate = num" },
+      { "label": "num = candidate", "value": "count += 1" },
+      { "label": "num ≠ candidate", "value": "count -= 1" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def majorityElement(self, nums: list[int]) -> int:\n        count = 0\n        candidate = None\n\n        for i, num in enumerate(nums):\n            # No unmatched votes remain, so num starts a new candidate run.\n            if count == 0:\n                candidate = num\n\n            # Same values vote together; different values cancel one vote.\n            count += 1 if candidate == num else -1\n\n        # A majority is guaranteed, so the survivor needs no verification.\n        return candidate",
+    "rules": [
+      "Replace candidate only when count == 0.",
+      "Apply the current num's vote after any candidate replacement.",
+      "The guarantee makes a verification pass optional."
+    ]
+  },
+  "gist": {
+    "caption": "Cancel pairs of different values in [2,2,1,1,1,2,2]; 2 remains.",
+    "nodes": [
+      {
+        "id": "adopt-two",
+        "label": "Adopt 2",
+        "description": "count == 0, so candidate becomes nums[0].",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "activeIndices": [0],
+        "placedIndices": [],
+        "pointers": { "i": 0 },
+        "note": "candidate = 2 · count = 1"
+      },
+      {
+        "id": "cancel-opposition",
+        "label": "Cancel pairs",
+        "description": "Two 1 values cancel the two unmatched 2 votes.",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "activeIndices": [2, 3],
+        "placedIndices": [],
+        "pointers": { "i": 3 },
+        "note": "count = 0"
+      },
+      {
+        "id": "surviving-two",
+        "label": "2 survives",
+        "description": "The final votes leave candidate 2.",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "activeIndices": [5, 6],
+        "placedIndices": [],
+        "pointers": { "i": 6 },
+        "note": "Answer = 2"
+      }
+    ]
+  },
+  "apply": [
+    "Use one slot because more than n/2 permits one majority.",
+    "Reset candidate only at count zero.",
+    "Return the survivor under the existence guarantee."
+  ],
+  "finalScan": [
+    "No final frequency scan is required by these constraints.",
+    "Without the guarantee, verify nums.count(candidate) > n // 2."
+  ],
+  "pitfalls": [
+    "Changing candidate on every mismatch instead of only at count zero.",
+    "Returning count instead of candidate.",
+    "Assuming the survivor is valid when the problem does not guarantee a majority."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Count each nums[i] by scanning the entire array.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Use a frequency dictionary and return the key above n/2.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Boyer–Moore cancellation keeps one candidate/count pair.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "More than half means only one answer can exist.",
+      "Pair every different value with one majority occurrence.",
+      "The majority still has unmatched occurrences after all cancellations."
+    ],
+    "alternatives": [
+      {
+        "name": "Sorting",
+        "verdict": "The middle value is the majority, but sorting costs O(n log n)."
+      },
+      {
+        "name": "Hash map",
+        "verdict": "Linear and direct, but uses O(n) extra space."
+      },
+      {
+        "name": "Random sampling",
+        "verdict": "Expected fast under a majority guarantee, but non-deterministic."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why is verification unnecessary here?",
+      "answer": "The prompt guarantees a value above n/2; Boyer–Moore guarantees that value is the surviving candidate."
+    },
+    {
+      "question": "What does count represent?",
+      "answer": "It is the candidate's unmatched vote balance after pair cancellation, not its actual frequency."
+    },
+    {
+      "question": "What changes if no majority is guaranteed?",
+      "answer": "Run a second pass and return candidate only if nums.count(candidate) > len(nums) // 2."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "The for-loop visits each num once and performs constant work.",
+    "spaceWhy": "Only count, candidate, i, and num are stored."
+  }
+}

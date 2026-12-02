@@ -47,7 +47,7 @@ function ArrayNode({ step }: { step: GistContentNode }) {
               <span
                 className={cn(
                   "grid place-items-center rounded-md border font-mono font-semibold",
-                  compact ? "size-7 text-xs" : "size-9 text-sm",
+                  compact ? "size-6 text-[0.68rem]" : "size-9 text-sm",
                   active && "border-primary bg-primary/15 text-primary",
                   placed && !active && "border-border bg-muted text-foreground",
                   !active && !placed && "border-border/70 bg-background",
@@ -94,12 +94,12 @@ export function StaticGist({ content }: { content: SlideContent }) {
           {content.gist.caption}
         </figcaption>
 
-        <ol className="mt-4 flex items-center gap-3 overflow-x-auto pb-2">
+        <ol className="mt-4 flex items-center gap-2 overflow-x-auto pb-2">
           {nodes.map((node, index) => (
             <Fragment key={node.step.id}>
               <ArrayNode step={node.step} />
               {index < nodes.length - 1 ? (
-                <li className="max-w-32 shrink-0 text-center" aria-label={`Then ${getArrowLabel(
+                <li className="max-w-24 shrink-0 text-center" aria-label={`Then ${getArrowLabel(
                   content.gist.nodes,
                   node.sourceIndex,
                   nodes[index + 1].sourceIndex,
