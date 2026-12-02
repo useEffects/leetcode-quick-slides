@@ -3,105 +3,93 @@
   "slug": "find-duplicate-number",
   "title": "Find the Duplicate Number",
   "number": 287,
-  "playlistOrder": 1,
-  "sequenceOrder": 10,
+  "playlistOrder": 4,
+  "sequenceOrder": 9,
   "catalogRole": "canonical",
   "source": {
     "repository": "tiationg-kho/leetcode-pattern-500",
     "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
     "order": 206,
-    "pattern": "specific range array (cycle detection)"
+    "pattern": "specific range array (cyclic sort)"
   },
   "leetcodeUrl": "https://leetcode.com/problems/find-the-duplicate-number/",
-  "patternSlug": "cycle-detection",
+  "patternSlug": "cyclic-sort",
   "difficulty": "Medium",
-  "status": "core",
-  "topics": ["arrays", "duplicate", "floyd"],
-  "caveat": "The input is read-only. Floyd's cycle detection satisfies O(1) space without mutation; cyclic placement is only a mutable variant.",
-  "question": "One value repeats in nums. Which value is the entry of the implicit value-to-index cycle?",
+  "status": "variant",
+  "topics": ["arrays", "duplicate", "cyclic-placement"],
+  "caveat": "This accepted cyclic-placement solution mutates nums. If mutation is forbidden, use Floyd's cycle detection.",
+  "question": "One value repeats in nums. Which extra value cannot enter its canonical index?",
   "target": [
-    "Treat nums[i] as the next pointer from index i.",
-    "Move slow one edge and fast two until they meet.",
-    "Reset slow to nums[0].",
-    "Move both one edge; the meeting value is the duplicate."
+    "Compute correct_index = nums[i] - 1.",
+    "Place values while the destination holds a different value.",
+    "Stop when an equal value already owns correct_index.",
+    "Return the value left at the broken index."
   ],
   "signals": [
-    "n+1 values lie in 1..n",
+    "Values lie in 1..n",
     "Exactly one value repeats",
-    "Input must remain unchanged",
-    "Constant auxiliary space is required"
+    "A mutable-array solution is acceptable",
+    "Equal values block canonical placement"
   ],
   "invariant": {
-    "statement": "The repeated value is the entry of the only cycle in the functional graph defined by nums[index].",
-    "formula": "\\text{next}(i)=\\text{nums}[i]",
+    "statement": "Every swap fills one canonical index; only the second copy remains outside its home.",
+    "formula": "\\text{correct\\_index}=\\text{nums}[i]-1",
     "mapping": [
-      { "label": "index", "value": "graph node" },
-      { "label": "nums[index]", "value": "next node" },
-      { "label": "cycle entry", "value": "duplicate value" }
+      { "label": "home", "value": "nums[i] - 1" },
+      { "label": "collision", "value": "nums[i] = nums[correct_index]" },
+      { "label": "mismatch", "value": "duplicate nums[i]" }
     ]
   },
   "template": {
     "language": "python",
-    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        slow = nums[0]\n        fast = nums[0]\n\n        while True:\n            # Slow follows one value-edge; fast follows two.\n            slow = nums[slow]\n            fast = nums[nums[fast]]\n            if slow == fast:\n                break\n\n        # The first meeting is inside the cycle, not necessarily at its entry.\n        slow = nums[0]\n        while slow != fast:\n            slow = nums[slow]\n            fast = nums[fast]\n\n        # The cycle entry is the repeated value.\n        return slow",
+    "code": "class Solution:\n    def findDuplicate(self, nums: list[int]) -> int:\n        i = 0\n        n = len(nums)\n\n        while i < n:\n            # Values 1..n map to canonical indices 0..n-1.\n            correct_index = nums[i] - 1\n            if (\n                0 <= correct_index < n\n                # Equal values mean the duplicate already owns this home.\n                and nums[i] != nums[correct_index]\n            ):\n                nums[i], nums[correct_index] = nums[correct_index], nums[i]\n\n                # Re-check the incoming nums[i] before advancing.\n            else:\n                i += 1\n\n        for i, num in enumerate(nums):\n            # The extra copy is the only value outside its canonical index.\n            if num != i + 1:\n                return num",
     "rules": [
-      "Do not mutate nums.",
-      "The first meeting only confirms the cycle.",
-      "Reset one pointer, then move both one edge."
+      "Keep i fixed after a swap.",
+      "Equal values stop the placement chain.",
+      "Check the mutation constraint before choosing this solution."
     ]
   },
   "gist": {
     "layout": "flow",
-    "caption": "In [1,3,4,2,2], following values forms 1 → 3 → 2 → 4 → 2.",
+    "caption": "Place values in [1,3,4,2,2] until the second 2 cannot enter index 1.",
     "nodes": [
       {
-        "id": "start-pointers",
-        "label": "Enter at value 1",
-        "description": "Both pointers start from nums[0].",
+        "id": "start-placement",
+        "label": "Place by value",
+        "description": "Value 3 belongs at index 2.",
         "array": [1, 3, 4, 2, 2],
-        "activeIndices": [1],
-        "placedIndices": [],
-        "pointers": { "slow": 1, "fast": 1 },
+        "activeIndices": [1, 2],
+        "placedIndices": [0],
+        "pointers": { "i": 1, "correct_index": 2 },
         "variables": {},
-        "note": "slow = fast = 1"
+        "note": "correct_index = nums[i] - 1"
       },
       {
-        "id": "first-meeting",
-        "label": "Meet inside the cycle",
-        "transition": "slow: 1→3→2 · fast: 1→2→2 · [[meeting at 2 is not yet the proof of entry]]",
-        "description": "Different speeds guarantee a meeting somewhere in the cycle.",
-        "array": [1, 3, 4, 2, 2],
-        "activeIndices": [2],
-        "placedIndices": [],
-        "pointers": { "slow": 2, "fast": 2 },
+        "id": "duplicate-collision",
+        "label": "Second 2 is blocked",
+        "transition": "place 3 and 4 · [[index 1 already contains 2]]",
+        "description": "The extra 2 cannot enter the canonical slot already occupied by 2.",
+        "array": [1, 2, 3, 4, 2],
+        "activeIndices": [1, 4],
+        "placedIndices": [0, 1, 2, 3],
+        "pointers": { "i": 4, "correct_index": 1 },
         "variables": {},
-        "note": "Reset slow to nums[0] = 1."
-      },
-      {
-        "id": "entry-meeting",
-        "label": "Meet again at 2",
-        "transition": "slow: 1→3→2 · fast: 2→4→2",
-        "description": "Equal-speed pointers now meet at the cycle entry.",
-        "array": [1, 3, 4, 2, 2],
-        "activeIndices": [2],
-        "placedIndices": [],
-        "pointers": { "slow": 2, "fast": 2 },
-        "variables": {},
-        "note": "Answer = 2"
+        "note": "[[Answer = 2]]"
       }
     ]
   },
   "apply": [
-    "Model values as next pointers.",
-    "Find an in-cycle meeting with unequal speeds.",
-    "Reset one pointer and find the entry with equal speeds."
+    "Use the 1-based value to 0-based index mapping.",
+    "Let equal values terminate placement.",
+    "Return nums[i] from the final mismatch."
   ],
   "finalScan": [
-    "No final scan is needed; return the entry value."
+    "The only num != i + 1 is the duplicate."
   ],
   "pitfalls": [
-    "Returning the first meeting without the reset phase.",
-    "Using cyclic placement despite the read-only constraint.",
-    "Starting from an invalid node outside the value range."
+    "This solution violates a read-only input constraint.",
+    "Swapping equal values loops forever.",
+    "Incrementing i after a swap skips the incoming value."
   ],
   "approaches": {
     "bruteForce": {
@@ -115,40 +103,40 @@
       "space": "O(n)"
     },
     "optimal": {
-      "idea": "Use Floyd on the implicit graph to find the cycle entry without mutation.",
+      "idea": "Place each value at correct_index; the extra copy remains as the mismatch.",
       "time": "O(n)",
       "space": "O(1)"
     },
     "hints": [
-      "Every nums[i] is a valid next index.",
-      "The duplicate gives one node multiple incoming edges.",
-      "The second Floyd phase returns the entry."
+      "Each value computes one canonical index.",
+      "The second copy is blocked by its equal canonical copy.",
+      "The final mismatching value is the duplicate."
     ],
     "alternatives": [
       {
-        "name": "Cyclic placement",
-        "verdict": "The user's accepted variant is O(n)/O(1), but mutates nums and violates this problem's read-only constraint."
+        "name": "Floyd's cycle detection",
+        "verdict": "Use this O(n)/O(1) alternative when nums must remain unchanged."
       },
       {
-        "name": "Binary search on counts",
-        "verdict": "Read-only and constant-space, but O(n log n)."
+        "name": "Hash set",
+        "verdict": "Simple and non-destructive, but uses O(n) extra space."
       }
     ]
   },
   "interviewQuestions": [
     {
-      "question": "Why is the duplicate the cycle entry?",
-      "answer": "Two indices point to the repeated value, creating the merge point where the tail enters the cycle."
+      "question": "Why is the final mismatching value the duplicate?",
+      "answer": "Its canonical index already contains an equal copy, so this extra copy cannot be placed."
     },
     {
-      "question": "Why is the first meeting not enough?",
-      "answer": "Fast may catch slow at any cycle node; the reset phase converts that offset into the entry."
+      "question": "Why is repeated swapping O(n)?",
+      "answer": "Each swap permanently fills one canonical index; at most n placements occur."
     }
   ],
   "complexity": {
     "time": "O(n)",
     "space": "O(1)",
-    "why": "Each Floyd phase follows O(n) value-edges and performs constant work per step.",
-    "spaceWhy": "Only slow and fast are stored; nums remains unchanged."
+    "why": "At most n swaps fill canonical indices, i advances at most n times, and the final scan is linear.",
+    "spaceWhy": "Only i, n, correct_index, and num are stored; nums is mutated in place."
   }
 }

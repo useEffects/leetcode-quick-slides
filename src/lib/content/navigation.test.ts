@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
-import cyclePatternRaw from "../../../content/patterns/cycle-detection.json";
 import cyclicPatternRaw from "../../../content/patterns/cyclic-sort.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
@@ -8,14 +7,12 @@ import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
 import positiveRaw from "../../../content/problems/first-missing-positive.json";
 import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
-import missingRaw from "../../../content/problems/missing-number.json";
-import mismatchRaw from "../../../content/problems/set-mismatch.json";
 import rotateRaw from "../../../content/problems/rotate-array.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
 const index = validateContentSet(
-  [countingPatternRaw, cyclicPatternRaw, cyclePatternRaw],
+  [countingPatternRaw, cyclicPatternRaw],
   [
     majorityRaw,
     majorityTwoRaw,
@@ -24,8 +21,6 @@ const index = validateContentSet(
     duplicatesRaw,
     disappearedRaw,
     duplicateRaw,
-    missingRaw,
-    mismatchRaw,
   ],
 );
 
@@ -66,11 +61,11 @@ describe("getSlideNavigation", () => {
     );
     expect(
       getSlideNavigation(index, "find-all-numbers-disappeared").next?.href,
-    ).toBe("/patterns/cycle-detection");
+    ).toBe("/problems/find-duplicate-number");
   });
 
   it("omits previous and next at the sequence boundaries", () => {
     expect(getSlideNavigation(index, "array-counting").previous).toBeUndefined();
-    expect(getSlideNavigation(index, "set-mismatch").next).toBeUndefined();
+    expect(getSlideNavigation(index, "find-duplicate-number").next).toBeUndefined();
   });
 });

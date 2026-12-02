@@ -16,8 +16,7 @@
     "first-missing-positive",
     "find-all-duplicates",
     "find-all-numbers-disappeared",
-    "missing-number",
-    "set-mismatch"
+    "find-duplicate-number"
   ],
   "question": "Values come from a compact integer range. Can the array itself become the lookup table?",
   "target": [

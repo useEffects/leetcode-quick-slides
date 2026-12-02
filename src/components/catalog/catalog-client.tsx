@@ -129,17 +129,11 @@ export function CatalogClient({
           {sections.map((section) => {
             const group = section.problems;
             if (group.length === 0) return null;
-            const canonical = group.filter(
-              (problem) => problem.catalogRole === "canonical",
-            );
-            const extensions = group.filter(
-              (problem) => problem.catalogRole === "extension",
-            );
 
             if (!section.pattern) {
               return (
                 <section key={section.key} aria-label="Source-ordered problems">
-                  <ProblemList problems={canonical} />
+                  <ProblemList problems={group} />
                 </section>
               );
             }
@@ -155,24 +149,13 @@ export function CatalogClient({
                       <PatternIcon slug={section.pattern.slug} />
                       <span id={`${section.key}-title`}>{section.title}</span>
                     </Link>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {section.summary}
-                    </p>
                   </div>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground">
                     {group.length}
                   </span>
                 </header>
 
-                <ProblemList problems={canonical} />
-                {extensions.length > 0 ? (
-                  <div className="mt-4">
-                    <p className="mb-1 text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Extensions
-                    </p>
-                    <ProblemList problems={extensions} />
-                  </div>
-                ) : null}
+                <ProblemList problems={group} />
               </section>
             );
           })}

@@ -1,12 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import patternRaw from "../../../content/patterns/cyclic-sort.json";
-import cyclePatternRaw from "../../../content/patterns/cycle-detection.json";
-import missingRaw from "../../../content/problems/missing-number.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
-import mismatchRaw from "../../../content/problems/set-mismatch.json";
 import positiveRaw from "../../../content/problems/first-missing-positive.json";
 import { validateContentSet } from "@/lib/content/validate";
 import { getSlideNavigation } from "@/lib/content/navigation";
@@ -26,13 +23,11 @@ vi.mock("@xyflow/react", () => ({
 }));
 
 const index = validateContentSet(
-  [patternRaw, cyclePatternRaw],
+  [patternRaw],
   [
-    missingRaw,
     disappearedRaw,
     duplicatesRaw,
     duplicateRaw,
-    mismatchRaw,
     positiveRaw,
   ],
 );
@@ -58,16 +53,16 @@ describe("SlideDeck", () => {
       screen.getByRole("heading", { name: /Find the Duplicate Number/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next step" })).not.toBeInTheDocument();
-    expect(screen.getByText("Enter at value 1")).toBeInTheDocument();
+    expect(screen.getByText("Place by value")).toBeInTheDocument();
     expect(document.body).toHaveTextContent("Answer = 2");
     expect(screen.getByRole("link", { name: /Open in LeetCode/ })).toHaveAttribute(
       "href",
       problem.leetcodeUrl,
     );
     expect(screen.getByText("Brute force")).toBeInTheDocument();
-    expect(screen.getAllByText(/cycle entry/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/input is read-only/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Previous: Cycle Detection/ })).toHaveAttribute(
+    expect(screen.getAllByText(/canonical index/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/mutates nums/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Previous: Find All Disappeared Numbers/ })).toHaveAttribute(
       "rel",
       "prev",
     );

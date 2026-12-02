@@ -70,6 +70,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Verify the exact problem order and pattern label against the canonical source before
   assigning taxonomy. Never infer that similarly named array techniques belong to the
   same pattern.
+- When the user supplies the actual playlist entries or grouping, that visible playlist
+  is the display source of truth. Include only those problems, preserve that order, and
+  do not add category summaries, extension labels, or extra questions not shown there.
 - For Pattern 500 content, use
   `tiationg-kho/leetcode-pattern-500` as the source of truth. Preserve its row order
   and exact pattern wording in `source`, then assign a unique `sequenceOrder` that also

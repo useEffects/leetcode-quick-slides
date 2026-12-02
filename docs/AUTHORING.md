@@ -20,6 +20,8 @@ The route is generated at `/patterns/<slug>`.
 1. Copy `content/problems/_template.json` to `content/problems/<slug>.json`.
 2. Set a unique `slug` and `number`.
 3. Verify the problem's exact Pattern 500 row and pattern label before setting `source`.
+   If the user supplies the actual playlist grouping, use that visible list for catalog
+   membership and order; do not add unlisted extensions.
 4. Set a globally unique `sequenceOrder` and the within-pattern `playlistOrder`.
 5. Use `catalogRole: "extension"` with `source: null` when a useful problem is not in the canonical source; never imply that it is source-ordered.
 6. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's ordered `problemSlugs`.

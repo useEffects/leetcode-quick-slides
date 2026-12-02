@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import patternRaw from "../../../content/patterns/cyclic-sort.json";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
-import cyclePatternRaw from "../../../content/patterns/cycle-detection.json";
-import missingRaw from "../../../content/problems/missing-number.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
-import mismatchRaw from "../../../content/problems/set-mismatch.json";
 import positiveRaw from "../../../content/problems/first-missing-positive.json";
 import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
@@ -13,12 +10,10 @@ import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import rotateRaw from "../../../content/problems/rotate-array.json";
 import { validateContentSet } from "./validate";
 
-const patterns = [patternRaw, countingPatternRaw, cyclePatternRaw];
+const patterns = [patternRaw, countingPatternRaw];
 const problems = [
-  missingRaw,
   disappearedRaw,
   duplicateRaw,
-  mismatchRaw,
   positiveRaw,
   majorityRaw,
   majorityTwoRaw,
@@ -33,10 +28,6 @@ describe("validateContentSet", () => {
       "first-missing-positive",
       "find-all-duplicates",
       "find-all-numbers-disappeared",
-      "missing-number",
-      "set-mismatch",
-    ]);
-    expect(index.patternBySlug.get("cycle-detection")?.problemSlugs).toEqual([
       "find-duplicate-number",
     ]);
     expect(index.patternBySlug.get("array-counting")?.problemSlugs).toEqual([
@@ -46,7 +37,6 @@ describe("validateContentSet", () => {
     expect(index.patterns.map((pattern) => pattern.slug)).toEqual([
       "array-counting",
       "cyclic-sort",
-      "cycle-detection",
     ]);
     expect(
       index.problems
@@ -57,12 +47,7 @@ describe("validateContentSet", () => {
       index.problems
         .filter((problem) => problem.patternSlug === "cyclic-sort")
         .map((problem) => problem.number),
-    ).toEqual([41, 442, 448, 268, 645]);
-    expect(
-      index.problems
-        .filter((problem) => problem.patternSlug === "cycle-detection")
-        .map((problem) => problem.number),
-    ).toEqual([287]);
+    ).toEqual([41, 442, 448, 287]);
     expect(index.learningSequence.map((entry) => entry.slug)).toEqual([
       "array-counting",
       "majority-element",
@@ -72,10 +57,7 @@ describe("validateContentSet", () => {
       "first-missing-positive",
       "find-all-duplicates",
       "find-all-numbers-disappeared",
-      "cycle-detection",
       "find-duplicate-number",
-      "missing-number",
-      "set-mismatch",
     ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
@@ -85,7 +67,7 @@ describe("validateContentSet", () => {
     const duplicateNumber = {
       ...positiveRaw,
       slug: "another-positive",
-      number: 268,
+      number: 287,
       sequenceOrder: 999,
       catalogRole: "extension" as const,
       source: null,
@@ -103,15 +85,18 @@ describe("validateContentSet", () => {
   });
 
   it("rejects broken pointer references", () => {
-    const broken = structuredClone(missingRaw);
+    const broken = structuredClone(disappearedRaw);
     broken.gist.nodes[0].pointers.i = 99;
     expect(() =>
-      validateContentSet(patterns, [broken, ...problems.slice(1)]),
+      validateContentSet(patterns, [
+        broken,
+        ...problems.filter((problem) => problem.slug !== disappearedRaw.slug),
+      ]),
     ).toThrow("references index 99");
   });
 
   it("rejects missing pattern references", () => {
-    const broken = { ...missingRaw, patternSlug: "not-real" };
+    const broken = { ...disappearedRaw, patternSlug: "not-real" };
     expect(() => validateContentSet([patternRaw], [broken])).toThrow(
       "references missing pattern",
     );
