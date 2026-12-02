@@ -3,6 +3,7 @@
   "slug": "find-duplicate-number",
   "title": "Find the Duplicate Number",
   "number": 287,
+  "playlistOrder": 3,
   "leetcodeUrl": "https://leetcode.com/problems/find-the-duplicate-number/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Medium",

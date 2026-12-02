@@ -36,27 +36,41 @@ export function validateContentSet(
   rawPatterns: unknown[],
   rawProblems: unknown[],
 ): ContentIndex {
-  const patterns = rawPatterns.map((entry) => patternSchema.parse(entry));
-  const problems = rawProblems.map((entry) => problemSchema.parse(entry));
+  const parsedPatterns = rawPatterns.map((entry) => patternSchema.parse(entry));
+  const parsedProblems = rawProblems.map((entry) => problemSchema.parse(entry));
 
-  assertUnique([...patterns, ...problems].map((entry) => entry.slug), "slug");
-  assertUnique(problems.map((entry) => entry.number), "problem number");
+  assertUnique([...parsedPatterns, ...parsedProblems].map((entry) => entry.slug), "slug");
+  assertUnique(parsedPatterns.map((entry) => entry.playlistOrder), "pattern playlist order");
+  assertUnique(parsedProblems.map((entry) => entry.number), "problem number");
 
   const patternBySlug = new Map<string, PatternContent>(
-    patterns.map((pattern) => [pattern.slug, pattern]),
+    parsedPatterns.map((pattern) => [pattern.slug, pattern]),
   );
   const problemBySlug = new Map<string, ProblemContent>(
-    problems.map((problem) => [problem.slug, problem]),
+    parsedProblems.map((problem) => [problem.slug, problem]),
   );
 
-  for (const problem of problems) {
+  for (const problem of parsedProblems) {
     if (!patternBySlug.has(problem.patternSlug)) {
       throw new Error(`${problem.slug} references missing pattern ${problem.patternSlug}`);
     }
   }
 
-  for (const pattern of patterns) {
+  for (const pattern of parsedPatterns) {
     assertUnique(pattern.problemSlugs, `${pattern.slug} problem reference`);
+    const patternProblems = parsedProblems
+      .filter((problem) => problem.patternSlug === pattern.slug)
+      .sort((left, right) => left.playlistOrder - right.playlistOrder);
+    assertUnique(
+      patternProblems.map((problem) => problem.playlistOrder),
+      `${pattern.slug} problem playlist order`,
+    );
+    const orderedSlugs = patternProblems.map((problem) => problem.slug);
+    if (JSON.stringify(pattern.problemSlugs) !== JSON.stringify(orderedSlugs)) {
+      throw new Error(
+        `${pattern.slug} problemSlugs must follow problem playlistOrder: ${orderedSlugs.join(", ")}`,
+      );
+    }
 
     for (const problemSlug of pattern.problemSlugs) {
       const problem = problemBySlug.get(problemSlug);
@@ -69,13 +83,26 @@ export function validateContentSet(
     }
   }
 
-  for (const entry of [...patterns, ...problems]) {
+  for (const entry of [...parsedPatterns, ...parsedProblems]) {
     assertUnique(
       entry.gist.nodes.map((node) => node.id),
       `${entry.slug} gist node id`,
     );
     entry.gist.nodes.forEach((node) => validateNodeReferences(entry.slug, node));
   }
+
+  const patterns = [...parsedPatterns].sort(
+    (left, right) => left.playlistOrder - right.playlistOrder,
+  );
+  const patternOrder = new Map(
+    patterns.map((pattern) => [pattern.slug, pattern.playlistOrder]),
+  );
+  const problems = [...parsedProblems].sort(
+    (left, right) =>
+      (patternOrder.get(left.patternSlug) ?? 0) -
+        (patternOrder.get(right.patternSlug) ?? 0) ||
+      left.playlistOrder - right.playlistOrder,
+  );
 
   return { patterns, problems, patternBySlug, problemBySlug };
 }

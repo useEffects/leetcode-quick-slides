@@ -3,6 +3,7 @@
   "slug": "majority-element-ii",
   "title": "Majority Element II",
   "number": 229,
+  "playlistOrder": 2,
   "leetcodeUrl": "https://leetcode.com/problems/majority-element-ii/",
   "patternSlug": "array-counting",
   "difficulty": "Medium",

@@ -3,6 +3,7 @@
   "slug": "majority-element",
   "title": "Majority Element",
   "number": 169,
+  "playlistOrder": 1,
   "leetcodeUrl": "https://leetcode.com/problems/majority-element/",
   "patternSlug": "array-counting",
   "difficulty": "Easy",

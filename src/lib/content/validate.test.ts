@@ -29,6 +29,20 @@ describe("validateContentSet", () => {
       "majority-element",
       "majority-element-ii",
     ]);
+    expect(index.patterns.map((pattern) => pattern.slug)).toEqual([
+      "array-counting",
+      "cyclic-sort",
+    ]);
+    expect(
+      index.problems
+        .filter((problem) => problem.patternSlug === "array-counting")
+        .map((problem) => problem.number),
+    ).toEqual([169, 229]);
+    expect(
+      index.problems
+        .filter((problem) => problem.patternSlug === "cyclic-sort")
+        .map((problem) => problem.number),
+    ).toEqual([41, 448, 287, 268, 645]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
   });

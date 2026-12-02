@@ -2,14 +2,15 @@
   "kind": "pattern",
   "slug": "cyclic-sort",
   "title": "Cyclic Sort",
+  "playlistOrder": 2,
   "summary": "Put every in-range value into the index that represents it, then read the answer from what still does not fit.",
   "topics": ["arrays", "in-place", "index-mapping"],
   "problemSlugs": [
-    "missing-number",
+    "first-missing-positive",
     "find-all-numbers-disappeared",
     "find-duplicate-number",
-    "set-mismatch",
-    "first-missing-positive"
+    "missing-number",
+    "set-mismatch"
   ],
   "question": "Values come from a compact integer range. Can the array itself become the lookup table?",
   "target": [

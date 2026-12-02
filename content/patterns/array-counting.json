@@ -2,6 +2,7 @@
   "kind": "pattern",
   "slug": "array-counting",
   "title": "Array Counting",
+  "playlistOrder": 1,
   "summary": "Cancel different values so only frequency candidates survive, then verify when the threshold allows multiple candidates.",
   "topics": ["arrays", "counting", "boyer-moore"],
   "problemSlugs": ["majority-element", "majority-element-ii"],

@@ -3,6 +3,7 @@
   "slug": "missing-number",
   "title": "Missing Number",
   "number": 268,
+  "playlistOrder": 4,
   "leetcodeUrl": "https://leetcode.com/problems/missing-number/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Easy",

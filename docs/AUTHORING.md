@@ -6,9 +6,10 @@ Content files are JSON so the filesystem is the catalog. At build time, every no
 
 1. Copy `content/patterns/_template.json` to `content/patterns/<slug>.json`.
 2. Use a unique kebab-case `slug`.
-3. Add each related problem slug to `problemSlugs`.
-4. Keep the question, invariant, and template reusable across the family.
-5. Make every static gist node reconstructible from its array state.
+3. Set a unique `playlistOrder` for the pattern.
+4. Add each related problem slug to `problemSlugs` in ascending problem `playlistOrder`.
+5. Keep the question, invariant, and template reusable across the family.
+6. Make every static gist node reconstructible from its array state.
 
 The route is generated at `/patterns/<slug>`.
 
@@ -16,11 +17,12 @@ The route is generated at `/patterns/<slug>`.
 
 1. Copy `content/problems/_template.json` to `content/problems/<slug>.json`.
 2. Set a unique `slug` and `number`.
-3. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's `problemSlugs`.
-4. Write an original compact restatement; do not copy source-platform descriptions or editorials.
-5. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
-6. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.
-7. Explain both time and space bounds; do not provide complexity labels without the amortized/storage argument.
+3. Set `playlistOrder` to the problem's stored order within its source playlist.
+4. Point `patternSlug` to an existing pattern and add the problem slug to that pattern's ordered `problemSlugs`.
+5. Write an original compact restatement; do not copy source-platform descriptions or editorials.
+6. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
+7. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.
+8. Explain both time and space bounds; do not provide complexity labels without the amortized/storage argument.
 
 The route is generated at `/problems/<slug>`.
 
@@ -38,4 +40,4 @@ The route is generated at `/problems/<slug>`.
 npm run validate:content
 ```
 
-Validation rejects duplicate slugs or problem numbers, broken pattern links, duplicate step IDs, invalid array references, and missing template fields. `npm run check` also runs lint, typecheck, and focused tests.
+Validation rejects duplicate slugs, numbers, or playlist orders, out-of-order pattern references, broken pattern links, duplicate gist IDs, invalid array references, and missing template fields. `npm run check` also runs lint, typecheck, and focused tests.

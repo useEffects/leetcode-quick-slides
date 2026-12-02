@@ -3,6 +3,7 @@
   "slug": "set-mismatch",
   "title": "Set Mismatch",
   "number": 645,
+  "playlistOrder": 5,
   "leetcodeUrl": "https://leetcode.com/problems/set-mismatch/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Easy",

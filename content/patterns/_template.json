@@ -2,6 +2,7 @@
   "kind": "pattern",
   "slug": "replace-pattern",
   "title": "Pattern title",
+  "playlistOrder": 1,
   "summary": "One-line catalog summary.",
   "topics": ["arrays"],
   "problemSlugs": ["replace-problem"],

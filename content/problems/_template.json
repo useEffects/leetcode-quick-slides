@@ -3,6 +3,7 @@
   "slug": "replace-me",
   "title": "Problem title",
   "number": 1,
+  "playlistOrder": 1,
   "leetcodeUrl": "https://leetcode.com/problems/replace-me/",
   "patternSlug": "cyclic-sort",
   "difficulty": "Easy",
