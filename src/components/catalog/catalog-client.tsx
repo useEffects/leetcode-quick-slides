@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  ExternalLink,
+  ListChecks,
+  RefreshCcw,
+  Search,
+  Tally5,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -20,17 +18,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { PatternContent, ProblemContent } from "@/lib/content/schema";
+import { cn } from "@/lib/utils";
 
 const all = "All";
+
+function PatternIcon({ slug }: { slug: string }) {
+  if (slug === "array-counting") {
+    return <Tally5 className="size-4" aria-hidden="true" />;
+  }
+  if (slug === "cyclic-sort") {
+    return <RefreshCcw className="size-4" aria-hidden="true" />;
+  }
+  return <ListChecks className="size-4" aria-hidden="true" />;
+}
 
 export function CatalogClient({
   patterns,
@@ -59,29 +60,32 @@ export function CatalogClient({
     });
   }, [difficulty, problems, query]);
 
-  const patternBySlug = useMemo(
-    () => new Map(patterns.map((pattern) => [pattern.slug, pattern])),
-    [patterns],
-  );
-
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-5xl px-4 py-10 md:py-14">
-        <header className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight">Problems</h1>
+      <div className="mx-auto w-full max-w-4xl px-4 py-10 md:py-14">
+        <header className="mb-7">
+          <div className="flex items-center gap-2">
+            <ListChecks className="size-5 text-primary" aria-hidden="true" />
+            <h1 className="text-2xl font-semibold tracking-tight">Problems</h1>
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Compact algorithm revision sheets.
+            Compact algorithm revision sheets grouped by pattern.
           </p>
         </header>
 
-        <div className="mb-4 flex flex-row flex-wrap gap-2">
-          <Input
-            className="min-w-52 flex-1"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search problems"
-            aria-label="Search catalog"
-          />
+        <div className="mb-8 flex flex-row flex-wrap gap-2">
+          <label className="flex min-w-52 flex-1 items-center gap-2">
+            <Search
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search problems"
+              aria-label="Search catalog"
+            />
+          </label>
           <FilterSelect
             label="Difficulty"
             value={difficulty}
@@ -90,90 +94,74 @@ export function CatalogClient({
           />
         </div>
 
-        {patterns.map((pattern) => (
-          <Card key={pattern.slug} size="sm" className="mb-4">
-            <CardHeader>
-              <CardTitle>
-                <Link
-                  href={`/patterns/${pattern.slug}`}
-                  className="underline-offset-4 hover:underline"
-                >
-                  {pattern.title}
-                </Link>
-              </CardTitle>
-              <CardDescription>{pattern.summary}</CardDescription>
-              <CardAction className="font-mono text-xs text-muted-foreground">
-                {pattern.problemSlugs.length} problems
-              </CardAction>
-            </CardHeader>
-          </Card>
-        ))}
+        <div className="space-y-9">
+          {patterns.map((pattern) => {
+            const group = filtered.filter(
+              (problem) => problem.patternSlug === pattern.slug,
+            );
+            if (group.length === 0) return null;
 
-        <Card className="gap-0 py-0">
-          <CardContent className="px-0">
-            <Table style={{ minWidth: "42rem" }}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-16">#</TableHead>
-                  <TableHead>Problem</TableHead>
-                  <TableHead>Pattern</TableHead>
-                  <TableHead>Difficulty</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((problem) => (
-                  <TableRow key={problem.slug}>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
-                      {problem.number}
-                    </TableCell>
-                    <TableCell>
+            return (
+              <section key={pattern.slug} aria-labelledby={`${pattern.slug}-title`}>
+                <header className="mb-2 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/patterns/${pattern.slug}`}
+                      className="inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                    >
+                      <PatternIcon slug={pattern.slug} />
+                      <span id={`${pattern.slug}-title`}>{pattern.title}</span>
+                    </Link>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {pattern.summary}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                    {group.length}
+                  </span>
+                </header>
+
+                <div className="divide-y divide-border/60">
+                  {group.map((problem) => (
+                    <article
+                      key={problem.slug}
+                      className="flex flex-row flex-wrap items-center gap-3 py-3"
+                    >
+                      <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">
+                        #{problem.number}
+                      </span>
                       <Link
                         href={`/problems/${problem.slug}`}
-                        className="font-medium underline-offset-4 hover:underline"
+                        className="group min-w-40 flex-1 text-sm font-medium underline-offset-4 hover:underline"
                       >
-                        {problem.title}
+                        <span>{problem.title}</span>
                       </Link>
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        href={`/patterns/${problem.patternSlug}`}
-                        className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                      >
-                        {patternBySlug.get(problem.patternSlug)?.title}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
                       <Badge variant="secondary">{problem.difficulty}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        render={
-                          <a
-                            href={problem.leetcodeUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          />
-                        }
-                        nativeButton={false}
-                        variant="outline"
-                        size="sm"
+                      <a
+                        href={problem.leetcodeUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={cn(
+                          "inline-flex items-center gap-1 text-xs text-muted-foreground",
+                          "underline-offset-4 hover:text-foreground hover:underline",
+                        )}
                       >
                         LeetCode
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                        <ExternalLink className="size-3" aria-hidden="true" />
+                      </a>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
 
-            {filtered.length === 0 ? (
-              <p className="p-8 text-center text-sm text-muted-foreground">
-                No matching problems.
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
+        {filtered.length === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            No matching problems.
+          </p>
+        ) : null}
       </div>
     </main>
   );
