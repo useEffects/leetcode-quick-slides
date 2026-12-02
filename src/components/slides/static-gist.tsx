@@ -33,6 +33,10 @@ function getArrowLabel(
     .join(" · ");
 }
 
+function getPlainArrowLabel(label: string) {
+  return label.replaceAll("[[", "").replaceAll("]]", "");
+}
+
 function ArrayNode({ step }: { step: GistContentNode }) {
   return (
     <li>
@@ -169,11 +173,15 @@ function FlowGist({ content }: { content: SlideContent }) {
             <Fragment key={node.step.id}>
               <ArrayNode step={node.step} />
               {index < nodes.length - 1 ? (
-                <li aria-label={`Then ${getArrowLabel(
-                  content.gist.nodes,
-                  node.sourceIndex,
-                  nodes[index + 1].sourceIndex,
-                )}`}>
+                <li
+                  aria-label={`Then ${getPlainArrowLabel(
+                    getArrowLabel(
+                      content.gist.nodes,
+                      node.sourceIndex,
+                      nodes[index + 1].sourceIndex,
+                    ),
+                  )}`}
+                >
                   <RoughArrow
                     label={getArrowLabel(
                       content.gist.nodes,

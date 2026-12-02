@@ -71,19 +71,25 @@ describe("validateContentSet", () => {
 
   it("preserves Boyer-Moore candidate timing in compressed arrows", () => {
     const majorityNodes = majorityRaw.gist.nodes;
-    const adoption = majorityNodes.find((node) => node.id === "one-adopted");
-    const final = majorityNodes.find((node) => node.id === "two-wins");
-    expect(adoption?.transition).toContain(
-      "1: 1→0 (candidate stays 2)",
+    const firstCancellation = majorityNodes.find(
+      (node) => node.id === "first-cancel",
     );
-    expect(adoption?.transition).toContain(
+    const final = majorityNodes.find((node) => node.id === "two-wins");
+    expect(firstCancellation?.note).toBe("candidate = 2 · count = 1");
+    expect(firstCancellation?.transition).toContain(
+      "candidate stays 2 because count has not reached zero",
+    );
+    expect(final?.transition).toContain(
+      "count 1→0 (candidate stays 2)",
+    );
+    expect(final?.transition).toContain(
       "next 1 adopts candidate 1",
     );
     expect(final?.transition).toContain(
       "2: count 1→0 (candidate stays 1)",
     );
     expect(final?.transition).toContain(
-      "next 2 adopts candidate 2",
+      "final 2 adopts candidate 2",
     );
 
     const majorityTwoNodes = majorityTwoRaw.gist.nodes;

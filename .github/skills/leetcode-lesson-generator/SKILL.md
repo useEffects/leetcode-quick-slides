@@ -21,6 +21,15 @@ templates. Run `npm run validate:content` before considering the lesson complete
   real execution order.
 - Show state immediately before and after the decisive input. Never compress several
   transitions if doing so changes when a variable updates.
+- Before choosing snapshots, identify the single counterintuitive invariant or likely
+  interview misunderstanding. Make that exact state one of the visible snapshots;
+  do not spend the middle snapshot on a later result while hiding the main intuition
+  inside a long arrow.
+- When a variable intentionally remains unchanged, show and highlight it explicitly
+  with the triggering input and reason, for example: candidate stays `2` after reading
+  `1` because the vote balance is still positive.
+- Highlight the decisive phrase on the arrow or state note. Decoration must direct the
+  eye to the algorithmic insight, not merely mark active cells.
 - For vote/cancellation algorithms, keep candidate identity separate from vote balance.
   A decrement that makes a count zero does **not** immediately replace the candidate.
   Adoption happens only on a later iteration whose incoming count is already zero.

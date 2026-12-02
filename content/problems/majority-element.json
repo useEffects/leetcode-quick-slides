@@ -56,21 +56,21 @@
         "note": "candidate = 2 · count = 2"
       },
       {
-        "id": "one-adopted",
-        "label": "1 takes over",
-        "transition": "1: count 2→1 · 1: 1→0 (candidate stays 2) · next 1 adopts candidate 1",
+        "id": "first-cancel",
+        "label": "1 cancels one vote",
+        "transition": "read 1: count 2→1 — [[candidate stays 2 because count has not reached zero]]",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "description": "Candidate changes only on the third 1, whose iteration begins with count zero.",
-        "activeIndices": [2, 3, 4],
+        "description": "A different value lowers the vote balance; it does not replace a candidate with votes remaining.",
+        "activeIndices": [2],
         "placedIndices": [],
-        "pointers": { "i": 4 },
+        "pointers": { "i": 2 },
         "variables": {},
-        "note": "candidate = 1 · count = 1"
+        "note": "candidate = 2 · count = 1"
       },
       {
         "id": "two-wins",
         "label": "2 wins",
-        "transition": "2: count 1→0 (candidate stays 1) · next 2 adopts candidate 2",
+        "transition": "next 1: count 1→0 (candidate stays 2) · next 1 adopts candidate 1 · next 2: count 1→0 (candidate stays 1) · final 2 adopts candidate 2",
         "array": [2, 2, 1, 1, 1, 2, 2],
         "description": "The final iteration adopts candidate 2 and leaves one unmatched vote.",
         "activeIndices": [5, 6],

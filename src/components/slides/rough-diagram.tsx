@@ -133,7 +133,18 @@ export function RoughArrow({ label }: { label: string }) {
         aria-hidden="true"
       />
       <p className="max-w-xl text-[0.6rem] leading-snug text-muted-foreground">
-        {label}
+        {label.split(/(\[\[.*?\]\])/g).map((part, index) =>
+          part.startsWith("[[") && part.endsWith("]]") ? (
+            <strong
+              key={index}
+              className="rounded-sm bg-primary/10 px-1 font-semibold text-primary"
+            >
+              {part.slice(2, -2)}
+            </strong>
+          ) : (
+            part
+          ),
+        )}
       </p>
     </div>
   );

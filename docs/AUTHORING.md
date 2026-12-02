@@ -35,6 +35,9 @@ The route is generated at `/problems/<slug>`.
 - Keep arrays short enough to remain readable on a laptop slide.
 - Preserve chronological state. Never merge transitions if doing so changes when a
   variable is updated.
+- Choose snapshots around the decisive invariant or common misconception. If the key
+  insight is that a variable stays unchanged, that unchanged state must be a visible,
+  highlighted snapshot rather than only an omitted transition.
 - Prefer three `flow` snapshots and write exact omitted execution order in
   `transition`. Use `timeline` only if three snapshots cannot preserve timing.
 - Stack representative states vertically and keep every gist free of horizontal
