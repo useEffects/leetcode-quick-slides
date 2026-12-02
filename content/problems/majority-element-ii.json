@@ -54,38 +54,38 @@
     "nodes": [
       {
         "id": "two-slots-filled",
-        "label": "Fill both slots",
+        "label": "Both slots filled",
         "description": "The first 1 fills candidate1; the next 2 fills candidate2.",
         "array": [1, 2, 3, 1, 2, 1, 1],
         "activeIndices": [0, 1],
         "placedIndices": [],
         "pointers": { "i": 1 },
         "variables": {},
-        "note": "candidate1=1/count1=1 · candidate2=2/count2=1"
+        "note": "[[candidate1 = 1]] · count1 = 1 · [[candidate2 = 2]] · count2 = 1"
       },
       {
         "id": "both-counts-zero",
-        "label": "3 cancels both",
-        "transition": "3: count1 1→0 and count2 1→0; candidates stay 1 and 2",
+        "label": "Both balances hit zero",
+        "transition": "read 3 → [[both counts become 0]] · candidates remain 1 and 2",
         "array": [1, 2, 3, 1, 2, 1, 1],
-        "description": "num matches neither candidate, so both counts decrement; candidates stay unchanged.",
+        "description": "3 matches neither candidate, so both counts decrement; the candidate variables do not change yet.",
         "activeIndices": [2],
         "placedIndices": [],
         "pointers": { "i": 2 },
         "variables": {},
-        "note": "candidates stay 1 and 2 · both counts = 0"
+        "note": "[[counts = 0, candidates unchanged]]"
       },
       {
         "id": "verify-survivors",
-        "label": "Refill, vote, verify",
-        "transition": "next 1 refills slot 1 · next 2 refills slot 2 · final 1s vote · verify",
+        "label": "Refill + verify",
+        "transition": "zero-count slots refill · [[verify survivors by real frequency]]",
         "array": [1, 2, 3, 1, 2, 1, 1],
         "description": "candidate1 ends with the strongest balance; actual frequencies are checked next.",
         "activeIndices": [3, 4, 5, 6],
         "placedIndices": [],
         "pointers": { "i": 6 },
         "variables": {},
-        "note": "1 occurs 4 > floor(7/3) · Answer = [1]"
+        "note": "frequency(1) = 4 > 2 · [[Answer = [1]]]"
       }
     ]
   },

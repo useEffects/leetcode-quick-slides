@@ -30,12 +30,19 @@ templates. Run `npm run validate:content` before considering the lesson complete
   `1` because the vote balance is still positive.
 - Highlight the decisive phrase on the arrow or state note. Decoration must direct the
   eye to the algorithmic insight, not merely mark active cells.
+- Format helper text as short execution clauses, not a grey sentence. Use visible
+  spacing between clauses, monospace variable names, emphasized arrows/operators, and
+  one highlighted decisive phrase. Each transition must name the input, changed state,
+  unchanged state, and reason when those facts matter.
 - For vote/cancellation algorithms, keep candidate identity separate from vote balance.
   A decrement that makes a count zero does **not** immediately replace the candidate.
   Adoption happens only on a later iteration whose incoming count is already zero.
 - Default to three representative `flow` snapshots for quick revision. Put every
   omitted state change in the connecting node's `transition` text in exact execution
   order.
+- Show only decision-changing states. Do not narrate routine iterations or list every
+  refill, increment, swap, or vote; compress them into one short arrow unless their
+  timing is the key invariant being taught.
 - Stack snapshots vertically so the gist uses available height and never requires
   horizontal scrolling.
 - A slide must fit the viewport without document, panel, code, or diagram scrollbars.

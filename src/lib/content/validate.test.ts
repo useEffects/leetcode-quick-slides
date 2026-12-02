@@ -144,8 +144,8 @@ describe("validateContentSet", () => {
     const refill = majorityTwoNodes.find(
       (node) => node.id === "verify-survivors",
     );
-    expect(cancellation?.transition).toContain("candidates stay 1 and 2");
-    expect(refill?.transition).toContain("next 1 refills slot 1");
-    expect(refill?.transition).toContain("next 2 refills slot 2");
+    expect(cancellation?.transition).toContain("candidates remain 1 and 2");
+    expect(refill?.transition).toContain("zero-count slots refill");
+    expect(refill?.transition).toContain("verify survivors by real frequency");
   });
 });

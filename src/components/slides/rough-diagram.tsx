@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { Fragment, useEffect, useId, useRef } from "react";
 import rough from "roughjs";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,79 @@ function hashSeed(value: string) {
     hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
   }
   return hash || 1;
+}
+
+function InlineHelperText({ text }: { text: string }) {
+  const parts = text.split(
+    /(\[\[.*?\]\]|→|\b(?:candidate\d*|count\d*|correct_index|slow|fast|Answer)\b|slot\s+\d+|nums(?:\[[^\]]+\])?)/gi,
+  );
+
+  return parts.map((part, index) => {
+    if (part.startsWith("[[") && part.endsWith("]]")) {
+      return (
+        <strong
+          key={index}
+          className="rounded-sm bg-primary/12 px-1 font-semibold text-primary"
+        >
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
+    if (part === "→") {
+      return (
+        <span key={index} className="px-0.5 font-semibold text-primary">
+          {part}
+        </span>
+      );
+    }
+
+    if (
+      /^(?:candidate\d*|count\d*|correct_index|slow|fast|Answer|slot\s+\d+|nums(?:\[[^\]]+\])?)$/i.test(
+        part,
+      )
+    ) {
+      return (
+        <code key={index} className="font-mono font-semibold text-foreground">
+          {part}
+        </code>
+      );
+    }
+
+    return part;
+  });
+}
+
+export function HelperText({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  const clauses = text.split(/\s*(?:·|;)\s*/).filter(Boolean);
+
+  return (
+    <span
+      className={cn(
+        "inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5",
+        className,
+      )}
+    >
+      {clauses.map((clause, index) => (
+        <Fragment key={`${index}-${clause}`}>
+          {index > 0 ? (
+            <span className="text-primary/70" aria-hidden="true">
+              ·
+            </span>
+          ) : null}
+          <span className="inline-flex flex-wrap items-center gap-x-0.5">
+            <InlineHelperText text={clause} />
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
 }
 
 export function RoughArray({
@@ -125,26 +198,15 @@ export function RoughArrow({ label }: { label: string }) {
   }, [id]);
 
   return (
-    <div className="flex items-center justify-center gap-3 py-1">
+    <div className="flex items-center justify-center gap-3 py-1.5">
       <svg
         ref={svgRef}
         className="h-8 w-9 shrink-0"
         viewBox="0 0 36 32"
         aria-hidden="true"
       />
-      <p className="max-w-xl text-[0.6rem] leading-snug text-muted-foreground">
-        {label.split(/(\[\[.*?\]\])/g).map((part, index) =>
-          part.startsWith("[[") && part.endsWith("]]") ? (
-            <strong
-              key={index}
-              className="rounded-sm bg-primary/10 px-1 font-semibold text-primary"
-            >
-              {part.slice(2, -2)}
-            </strong>
-          ) : (
-            part
-          ),
-        )}
+      <p className="max-w-xl text-[0.62rem] leading-relaxed text-foreground/80">
+        <HelperText text={label} />
       </p>
     </div>
   );

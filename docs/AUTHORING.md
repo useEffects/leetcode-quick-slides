@@ -42,8 +42,12 @@ The route is generated at `/problems/<slug>`.
 - Choose snapshots around the decisive invariant or common misconception. If the key
   insight is that a variable stays unchanged, that unchanged state must be a visible,
   highlighted snapshot rather than only an omitted transition.
+- Write helper text as separated execution clauses. Use `[[decisive phrase]]` for the
+  one highlighted insight; the shared renderer formats variables, arrows, and spacing.
 - Prefer three `flow` snapshots and write exact omitted execution order in
   `transition`. Use `timeline` only if three snapshots cannot preserve timing.
+- Keep only decision-changing snapshots. Routine iterations belong in one concise
+  transition summary, not separate states or a step-by-step sentence.
 - Stack representative states vertically and keep every gist free of horizontal
   scrolling. Use the shared hand-drawn array and arrow primitives rather than custom
   bordered boxes.

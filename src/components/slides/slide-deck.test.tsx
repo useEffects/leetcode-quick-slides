@@ -59,7 +59,7 @@ describe("SlideDeck", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next step" })).not.toBeInTheDocument();
     expect(screen.getByText("Enter at value 1")).toBeInTheDocument();
-    expect(screen.getAllByText("Answer = 2").length).toBeGreaterThan(0);
+    expect(document.body).toHaveTextContent("Answer = 2");
     expect(screen.getByRole("link", { name: /Open in LeetCode/ })).toHaveAttribute(
       "href",
       problem.leetcodeUrl,

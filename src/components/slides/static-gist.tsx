@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { ExternalLink } from "lucide-react";
 import type { GistNode as GistContentNode, SlideContent } from "@/lib/content/schema";
-import { RoughArray, RoughArrow } from "./rough-diagram";
+import { HelperText, RoughArray, RoughArrow } from "./rough-diagram";
 import { SlidePanel } from "./slide-panel";
 
 type GistNode = {
@@ -47,8 +47,8 @@ function ArrayNode({ step }: { step: GistContentNode }) {
         placedIndices={step.placedIndices}
         label={`Array state: ${step.array.join(", ")}`}
       />
-      <p className="mt-1 max-w-56 text-[0.56rem] leading-snug text-muted-foreground">
-        {step.note ?? step.description}
+      <p className="mt-1.5 max-w-sm text-[0.6rem] leading-relaxed text-foreground/75">
+        <HelperText text={step.note ?? step.description} />
       </p>
     </li>
   );
@@ -121,7 +121,9 @@ function TimelineGist({ content }: { content: SlideContent }) {
 
       <p className="mt-1 text-[0.65rem] font-semibold">
         Result <span className="text-primary">→</span>{" "}
-        <span className="font-normal text-muted-foreground">{result}</span>
+        <span className="font-normal text-muted-foreground">
+          <HelperText text={result} />
+        </span>
       </p>
     </figure>
   );
@@ -195,7 +197,9 @@ function FlowGist({ content }: { content: SlideContent }) {
 
         <p className="mt-1 text-[0.65rem] font-semibold">
           Result <span className="text-primary">→</span>{" "}
-          <span className="font-normal text-muted-foreground">{result}</span>
+          <span className="font-normal text-muted-foreground">
+            <HelperText text={result} />
+          </span>
         </p>
       </figure>
   );
