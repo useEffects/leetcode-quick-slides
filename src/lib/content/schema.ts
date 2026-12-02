@@ -13,6 +13,7 @@ const gistNodeSchema = z.object({
   activeIndices: z.array(z.number().int().nonnegative()).default([]),
   placedIndices: z.array(z.number().int().nonnegative()).default([]),
   pointers: z.record(z.string().min(1), z.number().int()).default({}),
+  variables: z.record(z.string().min(1), z.string().min(1)).default({}),
   swap: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).optional(),
   note: z.string().min(1).optional(),
 });
@@ -37,6 +38,7 @@ const slideSchema = z.object({
     rules: z.array(z.string().min(1)).min(2),
   }),
   gist: z.object({
+    layout: z.enum(["flow", "timeline"]).default("flow"),
     caption: z.string().min(1),
     nodes: z.array(gistNodeSchema).min(2),
   }),

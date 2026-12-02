@@ -68,4 +68,19 @@ describe("validateContentSet", () => {
       "references missing pattern",
     );
   });
+
+  it("preserves Boyer-Moore candidate timing in timeline gists", () => {
+    const majorityNodes = majorityRaw.gist.nodes;
+    const secondOne = majorityNodes.find((node) => node.id === "second-one");
+    const thirdOne = majorityNodes.find((node) => node.id === "third-one");
+    expect(secondOne?.variables.after).toBe("candidate=2 · count=0");
+    expect(thirdOne?.variables.before).toBe("candidate=2 · count=0");
+    expect(thirdOne?.variables.after).toBe("candidate=1 · count=1");
+
+    const majorityTwoNodes = majorityTwoRaw.gist.nodes;
+    const cancellation = majorityTwoNodes.find((node) => node.id === "three-cancels");
+    const refill = majorityTwoNodes.find((node) => node.id === "second-one");
+    expect(cancellation?.variables.after).toBe("c1=1/0 · c2=2/0");
+    expect(refill?.variables.before).toBe("c1=1/0 · c2=2/0");
+  });
 });

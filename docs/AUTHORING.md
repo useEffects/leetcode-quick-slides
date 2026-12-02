@@ -33,6 +33,12 @@ The route is generated at `/problems/<slug>`.
 - Each node contains a complete representative state; the UI selects start, key transition, and result nodes and summarizes omitted transitions on arrows.
 - Use `note` for the one result the learner should retain from that node.
 - Keep arrays short enough to remain readable on a laptop slide.
+- Preserve chronological state. Never merge transitions if doing so changes when a
+  variable is updated.
+- Use `layout: "timeline"` plus `variables.before` and `variables.after` when update
+  timing is essential.
+- For vote algorithms, a count reaching zero does not change the candidate immediately;
+  candidate adoption occurs only when the next iteration starts with an empty slot.
 
 ## Validation
 

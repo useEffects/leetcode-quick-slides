@@ -69,11 +69,86 @@ function ArrayNode({ step }: { step: GistContentNode }) {
   );
 }
 
+function TimelineGist({ content }: { content: SlideContent }) {
+  const nodes = content.gist.nodes;
+  const array = nodes[0].array;
+  const result = nodes.at(-1)?.note ?? content.finalScan.join(" ");
+
+  return (
+    <figure className="flex min-h-0 flex-1 flex-col justify-center">
+      <figcaption className="text-xs text-muted-foreground">
+        {content.gist.caption}
+      </figcaption>
+
+      <div className="mt-3 flex gap-1" aria-label={`Input array: ${array.join(", ")}`}>
+        {array.map((value, index) => (
+          <div key={index} className="text-center">
+            <span className="grid size-7 place-items-center rounded-md bg-muted font-mono text-xs font-semibold">
+              {value}
+            </span>
+            <span className="mt-0.5 block font-mono text-[0.5rem] text-muted-foreground">
+              {index}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-3 overflow-x-auto pb-2">
+        <ol
+          className="grid gap-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${nodes.length}, minmax(6.5rem, 1fr))`,
+            minWidth: `${nodes.length * 6.5}rem`,
+          }}
+        >
+          {nodes.map((node, index) => {
+            const i = node.pointers.i;
+            const num = node.array[i];
+            return (
+              <li key={node.id} className="relative bg-muted/30 p-2">
+                <p className="font-mono text-[0.5rem] text-muted-foreground">
+                  i={i} · num={num}
+                </p>
+                <p className="mt-0.5 text-[0.6rem] font-semibold leading-tight">
+                  {node.label}
+                </p>
+                <dl className="mt-1 space-y-0.5">
+                  {Object.entries(node.variables).map(([label, value]) => (
+                    <div key={label} className="text-[0.5rem] leading-tight">
+                      <dt className="inline text-muted-foreground">{label}: </dt>
+                      <dd className="inline font-mono">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {index < nodes.length - 1 ? (
+                  <span
+                    className="absolute -right-1.5 top-1/2 z-10 -translate-y-1/2 text-primary"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <p className="mt-2 text-sm font-semibold">
+        Result <span className="text-primary">→</span>{" "}
+        <span className="font-normal text-muted-foreground">{result}</span>
+      </p>
+    </figure>
+  );
+}
+
 export function StaticGist({ content }: { content: SlideContent }) {
-  const nodes = selectGistNodes(content.gist.nodes);
-  const result =
-    content.gist.nodes.at(-1)?.note ??
-    content.finalScan.join(" ");
+  const figure =
+    content.gist.layout === "timeline" ? (
+      <TimelineGist content={content} />
+    ) : (
+      <FlowGist content={content} />
+    );
 
   return (
     <SlidePanel
@@ -89,6 +164,18 @@ export function StaticGist({ content }: { content: SlideContent }) {
         </a>
       ) : null}
     >
+      {figure}
+    </SlidePanel>
+  );
+}
+
+function FlowGist({ content }: { content: SlideContent }) {
+  const nodes = selectGistNodes(content.gist.nodes);
+  const result =
+    content.gist.nodes.at(-1)?.note ??
+    content.finalScan.join(" ");
+
+  return (
       <figure className="flex min-h-0 flex-1 flex-col justify-center">
         <figcaption className="text-xs text-muted-foreground">
           {content.gist.caption}
@@ -123,6 +210,5 @@ export function StaticGist({ content }: { content: SlideContent }) {
           <span className="font-normal text-muted-foreground">{result}</span>
         </p>
       </figure>
-    </SlidePanel>
   );
 }

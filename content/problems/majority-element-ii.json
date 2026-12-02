@@ -41,36 +41,105 @@
     ]
   },
   "gist": {
-    "caption": "Use two candidate slots for [1,2,3,1,2,1,1]; cancel triples, then verify.",
+    "layout": "timeline",
+    "caption": "Process [1,2,3,1,2,1,1] in order; cancellation empties counts, and slots are refilled only on later iterations.",
     "nodes": [
       {
-        "id": "fill-two-slots",
-        "label": "Fill 1 and 2",
-        "description": "The first two distinct nums occupy candidate1 and candidate2.",
+        "id": "first-one",
+        "label": "Fill slot 1",
+        "description": "count1 starts at zero, so candidate1 becomes 1 before voting.",
         "array": [1, 2, 3, 1, 2, 1, 1],
-        "activeIndices": [0, 1],
+        "activeIndices": [0],
         "placedIndices": [],
-        "pointers": { "i": 1 },
-        "note": "candidate1 = 1 · candidate2 = 2"
+        "pointers": { "i": 0 },
+        "variables": {
+          "before": "c1=None/0 · c2=None/0",
+          "after": "c1=1/1 · c2=None/0"
+        },
+        "note": "candidate1 = 1 · count1 = 1"
       },
       {
-        "id": "cancel-three",
-        "label": "3 cancels both",
-        "description": "num = 3 matches neither candidate, so both counts decrement.",
+        "id": "first-two",
+        "label": "Fill slot 2",
+        "description": "count2 starts at zero and num differs from candidate1.",
         "array": [1, 2, 3, 1, 2, 1, 1],
+        "activeIndices": [1],
+        "placedIndices": [],
+        "pointers": { "i": 1 },
+        "variables": {
+          "before": "c1=1/1 · c2=None/0",
+          "after": "c1=1/1 · c2=2/1"
+        },
+        "note": "candidate2 = 2 · count2 = 1"
+      },
+      {
+        "id": "three-cancels",
+        "label": "3 cancels both",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "description": "num matches neither candidate, so both counts decrement; candidates stay unchanged.",
         "activeIndices": [2],
         "placedIndices": [],
         "pointers": { "i": 2 },
-        "note": "count1 = 0 · count2 = 0"
+        "variables": {
+          "before": "c1=1/1 · c2=2/1",
+          "after": "c1=1/0 · c2=2/0"
+        },
+        "note": "candidates stay 1 and 2 · both counts = 0"
       },
       {
-        "id": "verify-one",
-        "label": "Verify survivors",
-        "description": "Count candidate1 and candidate2 in nums.",
+        "id": "second-one",
+        "label": "Refill slot 1",
         "array": [1, 2, 3, 1, 2, 1, 1],
-        "activeIndices": [0, 3, 5, 6],
+        "description": "This later iteration sees count1 zero, then adopts 1 and votes.",
+        "activeIndices": [3],
+        "placedIndices": [],
+        "pointers": { "i": 3 },
+        "variables": {
+          "before": "c1=1/0 · c2=2/0",
+          "after": "c1=1/1 · c2=2/0"
+        },
+        "note": "count1 = 1"
+      },
+      {
+        "id": "second-two",
+        "label": "Refill slot 2",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "description": "count2 is zero, so this iteration refills candidate2 with 2.",
+        "activeIndices": [4],
+        "placedIndices": [],
+        "pointers": { "i": 4 },
+        "variables": {
+          "before": "c1=1/1 · c2=2/0",
+          "after": "c1=1/1 · c2=2/1"
+        },
+        "note": "count2 = 1"
+      },
+      {
+        "id": "third-one",
+        "label": "1 votes up",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "description": "num matches candidate1, so count1 increases.",
+        "activeIndices": [5],
+        "placedIndices": [],
+        "pointers": { "i": 5 },
+        "variables": {
+          "before": "c1=1/1 · c2=2/1",
+          "after": "c1=1/2 · c2=2/1"
+        },
+        "note": "count1 = 2"
+      },
+      {
+        "id": "fourth-one",
+        "label": "Verify survivors",
+        "array": [1, 2, 3, 1, 2, 1, 1],
+        "description": "candidate1 ends with the strongest balance; actual frequencies are checked next.",
+        "activeIndices": [6],
         "placedIndices": [],
         "pointers": { "i": 6 },
+        "variables": {
+          "before": "c1=1/2 · c2=2/1",
+          "after": "c1=1/3 · c2=2/1"
+        },
         "note": "1 occurs 4 > floor(7/3) · Answer = [1]"
       }
     ]

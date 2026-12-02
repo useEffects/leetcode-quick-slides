@@ -26,6 +26,7 @@
     "rules": ["Rule one.", "Rule two."]
   },
   "gist": {
+    "layout": "flow",
     "caption": "What this example proves.",
     "nodes": [
       {
@@ -35,7 +36,8 @@
         "array": [1, 2],
         "activeIndices": [0],
         "placedIndices": [],
-        "pointers": { "i": 0 }
+        "pointers": { "i": 0 },
+        "variables": {}
       },
       {
         "id": "done",
@@ -44,7 +46,8 @@
         "array": [1, 2],
         "activeIndices": [],
         "placedIndices": [0, 1],
-        "pointers": { "i": 1 }
+        "pointers": { "i": 1 },
+        "variables": {}
       }
     ]
   },

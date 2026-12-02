@@ -41,36 +41,105 @@
     ]
   },
   "gist": {
-    "caption": "Cancel pairs of different values in [2,2,1,1,1,2,2]; 2 remains.",
+    "layout": "timeline",
+    "caption": "Process [2,2,1,1,1,2,2] in order; candidate changes only when an iteration starts with count == 0.",
     "nodes": [
       {
-        "id": "adopt-two",
+        "id": "first-two",
         "label": "Adopt 2",
-        "description": "count == 0, so candidate becomes nums[0].",
+        "description": "The iteration starts with count zero, so candidate becomes 2 before its vote.",
         "array": [2, 2, 1, 1, 1, 2, 2],
         "activeIndices": [0],
         "placedIndices": [],
         "pointers": { "i": 0 },
+        "variables": {
+          "before": "candidate=None · count=0",
+          "after": "candidate=2 · count=1"
+        },
         "note": "candidate = 2 · count = 1"
       },
       {
-        "id": "cancel-opposition",
-        "label": "Cancel pairs",
-        "description": "Two 1 values cancel the two unmatched 2 votes.",
+        "id": "second-two",
+        "label": "2 votes up",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "activeIndices": [2, 3],
+        "description": "num matches candidate, so count increases.",
+        "activeIndices": [1],
         "placedIndices": [],
-        "pointers": { "i": 3 },
-        "note": "count = 0"
+        "pointers": { "i": 1 },
+        "variables": {
+          "before": "candidate=2 · count=1",
+          "after": "candidate=2 · count=2"
+        },
+        "note": "candidate = 2 · count = 2"
       },
       {
-        "id": "surviving-two",
-        "label": "2 survives",
-        "description": "The final votes leave candidate 2.",
+        "id": "first-one",
+        "label": "1 cancels",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "activeIndices": [5, 6],
+        "description": "num differs, so count falls but candidate remains 2.",
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "i": 2 },
+        "variables": {
+          "before": "candidate=2 · count=2",
+          "after": "candidate=2 · count=1"
+        },
+        "note": "candidate = 2 · count = 1"
+      },
+      {
+        "id": "second-one",
+        "label": "Count reaches 0",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "This 1 cancels the last vote; candidate is still 2 after processing.",
+        "activeIndices": [3],
+        "placedIndices": [],
+        "pointers": { "i": 3 },
+        "variables": {
+          "before": "candidate=2 · count=1",
+          "after": "candidate=2 · count=0"
+        },
+        "note": "candidate stays 2 · count = 0"
+      },
+      {
+        "id": "third-one",
+        "label": "Now adopt 1",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "The new iteration begins with count zero, so candidate changes now.",
+        "activeIndices": [4],
+        "placedIndices": [],
+        "pointers": { "i": 4 },
+        "variables": {
+          "before": "candidate=2 · count=0",
+          "after": "candidate=1 · count=1"
+        },
+        "note": "candidate = 1 · count = 1"
+      },
+      {
+        "id": "next-two",
+        "label": "2 cancels",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "num differs from candidate 1, so count returns to zero.",
+        "activeIndices": [5],
+        "placedIndices": [],
+        "pointers": { "i": 5 },
+        "variables": {
+          "before": "candidate=1 · count=1",
+          "after": "candidate=1 · count=0"
+        },
+        "note": "candidate stays 1 · count = 0"
+      },
+      {
+        "id": "final-two",
+        "label": "Adopt 2 again",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "The final iteration starts at zero, so candidate becomes 2.",
+        "activeIndices": [6],
         "placedIndices": [],
         "pointers": { "i": 6 },
+        "variables": {
+          "before": "candidate=1 · count=0",
+          "after": "candidate=2 · count=1"
+        },
         "note": "Answer = 2"
       }
     ]

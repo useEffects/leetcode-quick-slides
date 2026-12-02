@@ -38,36 +38,105 @@
     ]
   },
   "gist": {
-    "caption": "Cancel different values in [2,2,1,1,1,2,2]; the majority candidate survives.",
+    "layout": "timeline",
+    "caption": "Candidate identity changes only on an iteration that starts with count zero.",
     "nodes": [
       {
-        "id": "candidate-two",
-        "label": "candidate = 2",
-        "description": "count is zero, so the first num becomes candidate.",
+        "id": "first-two",
+        "label": "Adopt 2",
+        "description": "count starts at zero; adopt num, then process its vote.",
         "array": [2, 2, 1, 1, 1, 2, 2],
         "activeIndices": [0],
         "placedIndices": [],
         "pointers": { "i": 0 },
+        "variables": {
+          "before": "candidate=None · count=0",
+          "after": "candidate=2 · count=1"
+        },
         "note": "candidate = 2 · count = 1"
       },
       {
-        "id": "cancel-pairs",
-        "label": "Cancel 2 vs 1",
-        "description": "Different values decrement count; paired opposition disappears.",
+        "id": "second-two",
+        "label": "2 votes up",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "activeIndices": [2, 3],
+        "description": "A matching num increments the balance.",
+        "activeIndices": [1],
         "placedIndices": [],
-        "pointers": { "i": 3 },
-        "note": "count returns to 0"
+        "pointers": { "i": 1 },
+        "variables": {
+          "before": "candidate=2 · count=1",
+          "after": "candidate=2 · count=2"
+        },
+        "note": "candidate = 2 · count = 2"
       },
       {
-        "id": "candidate-survives",
-        "label": "2 survives",
-        "description": "After all cancellations, the remaining candidate is 2.",
+        "id": "first-one",
+        "label": "1 cancels",
         "array": [2, 2, 1, 1, 1, 2, 2],
-        "activeIndices": [5, 6],
+        "description": "A different num decrements count without changing candidate.",
+        "activeIndices": [2],
+        "placedIndices": [],
+        "pointers": { "i": 2 },
+        "variables": {
+          "before": "candidate=2 · count=2",
+          "after": "candidate=2 · count=1"
+        },
+        "note": "candidate = 2 · count = 1"
+      },
+      {
+        "id": "second-one",
+        "label": "Reach zero",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "The vote reaches zero after processing; candidate still remains 2.",
+        "activeIndices": [3],
+        "placedIndices": [],
+        "pointers": { "i": 3 },
+        "variables": {
+          "before": "candidate=2 · count=1",
+          "after": "candidate=2 · count=0"
+        },
+        "note": "candidate stays 2 · count = 0"
+      },
+      {
+        "id": "third-one",
+        "label": "Adopt 1",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "Only the next iteration observes zero and replaces candidate.",
+        "activeIndices": [4],
+        "placedIndices": [],
+        "pointers": { "i": 4 },
+        "variables": {
+          "before": "candidate=2 · count=0",
+          "after": "candidate=1 · count=1"
+        },
+        "note": "candidate = 1 · count = 1"
+      },
+      {
+        "id": "next-two",
+        "label": "2 cancels",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "The mismatch reaches zero; candidate is still 1 afterward.",
+        "activeIndices": [5],
+        "placedIndices": [],
+        "pointers": { "i": 5 },
+        "variables": {
+          "before": "candidate=1 · count=1",
+          "after": "candidate=1 · count=0"
+        },
+        "note": "candidate stays 1 · count = 0"
+      },
+      {
+        "id": "final-two",
+        "label": "Adopt 2",
+        "array": [2, 2, 1, 1, 1, 2, 2],
+        "description": "The final iteration starts at zero and adopts 2.",
+        "activeIndices": [6],
         "placedIndices": [],
         "pointers": { "i": 6 },
+        "variables": {
+          "before": "candidate=1 · count=0",
+          "after": "candidate=2 · count=1"
+        },
         "note": "candidate = 2"
       }
     ]

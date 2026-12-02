@@ -89,6 +89,15 @@ export function validateContentSet(
       `${entry.slug} gist node id`,
     );
     entry.gist.nodes.forEach((node) => validateNodeReferences(entry.slug, node));
+    if (entry.gist.layout === "timeline") {
+      for (const node of entry.gist.nodes) {
+        if (node.pointers.i === undefined || Object.keys(node.variables).length === 0) {
+          throw new Error(
+            `${entry.slug}/${node.id} timeline nodes require pointer i and variables`,
+          );
+        }
+      }
+    }
   }
 
   const patterns = [...parsedPatterns].sort(

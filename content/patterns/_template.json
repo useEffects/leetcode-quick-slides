@@ -23,6 +23,7 @@
     "rules": ["Rule one.", "Rule two."]
   },
   "gist": {
+    "layout": "flow",
     "caption": "What this minimal example proves.",
     "nodes": [
       {
@@ -32,7 +33,8 @@
         "array": [2, 1],
         "activeIndices": [0],
         "placedIndices": [],
-        "pointers": { "i": 0 }
+        "pointers": { "i": 0 },
+        "variables": {}
       },
       {
         "id": "done",
@@ -42,6 +44,7 @@
         "activeIndices": [],
         "placedIndices": [0, 1],
         "pointers": { "i": 1 },
+        "variables": {},
         "swap": [0, 1]
       }
     ]
