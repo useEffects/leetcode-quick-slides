@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useId, useRef } from "react";
+import rough from "roughjs";
+import { cn } from "@/lib/utils";
+
+function hashSeed(value: string) {
+  let hash = 0;
+  for (const character of value) {
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  }
+  return hash || 1;
+}
+
+export function RoughArray({
+  values,
+  activeIndices = [],
+  placedIndices = [],
+  label,
+}: {
+  values: number[];
+  activeIndices?: number[];
+  placedIndices?: number[];
+  label: string;
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const id = useId();
+  const compact = values.length > 5;
+  const cellSize = compact ? 26 : 34;
+  const gap = 6;
+  const totalWidth = values.length * cellSize + (values.length - 1) * gap;
+  const totalHeight = cellSize + 16;
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    svg.replaceChildren();
+
+    const styles = getComputedStyle(svg);
+    const primary = styles.getPropertyValue("--primary").trim();
+    const border = styles.getPropertyValue("--border").trim();
+    const muted = styles.getPropertyValue("--muted").trim();
+    const draw = rough.svg(svg);
+    const baseSeed = hashSeed(id);
+
+    values.forEach((_, index) => {
+      const active = activeIndices.includes(index);
+      const placed = placedIndices.includes(index);
+      const x = index * (cellSize + gap) + 1;
+      const rectangle = draw.rectangle(x, 1, cellSize - 2, cellSize - 2, {
+        seed: baseSeed + index,
+        roughness: active ? 1.8 : 1.25,
+        bowing: 1.2,
+        stroke: active ? primary : border,
+        strokeWidth: active ? 1.6 : 1,
+        fill: active ? primary : placed ? muted : undefined,
+        fillStyle: active ? "hachure" : "solid",
+        hachureGap: 5,
+      });
+      svg.appendChild(rectangle);
+    });
+  }, [activeIndices, cellSize, gap, id, placedIndices, values]);
+
+  return (
+    <div
+      className="relative shrink-0"
+      style={{ width: totalWidth, height: totalHeight }}
+      aria-label={label}
+    >
+      <svg
+        ref={svgRef}
+        className="absolute inset-0 size-full"
+        viewBox={`0 0 ${totalWidth} ${totalHeight}`}
+        aria-hidden="true"
+      />
+      <div className="absolute inset-x-0 top-0 flex" style={{ gap }}>
+        {values.map((value, index) => (
+          <div
+            key={index}
+            className="text-center"
+            style={{ width: cellSize }}
+          >
+            <span
+              className={cn(
+                "grid font-mono font-semibold",
+                compact ? "text-[0.68rem]" : "text-sm",
+                activeIndices.includes(index) && "text-primary",
+              )}
+              style={{ width: cellSize, height: cellSize }}
+            >
+              <span className="place-self-center">{value}</span>
+            </span>
+            <span className="block font-mono text-[0.5rem] text-muted-foreground">
+              {index}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function RoughArrow({ label }: { label: string }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    svg.replaceChildren();
+
+    const primary = getComputedStyle(svg).getPropertyValue("--primary").trim();
+    const draw = rough.svg(svg);
+    const options = {
+      seed: hashSeed(id),
+      roughness: 2,
+      bowing: 1.8,
+      stroke: primary,
+      strokeWidth: 1.6,
+    };
+
+    svg.appendChild(draw.line(18, 2, 18, 29, options));
+    svg.appendChild(draw.line(18, 29, 12, 22, { ...options, seed: options.seed + 1 }));
+    svg.appendChild(draw.line(18, 29, 24, 22, { ...options, seed: options.seed + 2 }));
+  }, [id]);
+
+  return (
+    <div className="flex items-center justify-center gap-3 py-1">
+      <svg
+        ref={svgRef}
+        className="h-8 w-9 shrink-0"
+        viewBox="0 0 36 32"
+        aria-hidden="true"
+      />
+      <p className="max-w-xl text-[0.6rem] leading-snug text-muted-foreground">
+        {label}
+      </p>
+    </div>
+  );
+}

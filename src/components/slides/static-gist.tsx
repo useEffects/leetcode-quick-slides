@@ -1,6 +1,7 @@
 import { Fragment } from "react";
+import { ExternalLink } from "lucide-react";
 import type { GistNode as GistContentNode, SlideContent } from "@/lib/content/schema";
-import { cn } from "@/lib/utils";
+import { RoughArray, RoughArrow } from "./rough-diagram";
 import { SlidePanel } from "./slide-panel";
 
 type GistNode = {
@@ -33,35 +34,15 @@ function getArrowLabel(
 }
 
 function ArrayNode({ step }: { step: GistContentNode }) {
-  const compact = step.array.length > 5;
-
   return (
-    <li className="min-w-max">
+    <li>
       <p className="mb-1 text-[0.62rem] font-semibold">{step.label}</p>
-      <div className="flex gap-1" aria-label={`Array state: ${step.array.join(", ")}`}>
-        {step.array.map((value, index) => {
-          const active = step.activeIndices.includes(index);
-          const placed = step.placedIndices.includes(index);
-          return (
-            <div key={index} className="text-center">
-              <span
-                className={cn(
-                  "grid place-items-center rounded-md border font-mono font-semibold",
-                  compact ? "size-6 text-[0.68rem]" : "size-9 text-sm",
-                  active && "border-primary bg-primary/15 text-primary",
-                  placed && !active && "border-border bg-muted text-foreground",
-                  !active && !placed && "border-border/70 bg-background",
-                )}
-              >
-                {value}
-              </span>
-              <span className="mt-0.5 block font-mono text-[0.5rem] text-muted-foreground">
-                {index}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      <RoughArray
+        values={step.array}
+        activeIndices={step.activeIndices}
+        placedIndices={step.placedIndices}
+        label={`Array state: ${step.array.join(", ")}`}
+      />
       <p className="mt-1 max-w-56 text-[0.56rem] leading-snug text-muted-foreground">
         {step.note ?? step.description}
       </p>
@@ -80,17 +61,8 @@ function TimelineGist({ content }: { content: SlideContent }) {
         {content.gist.caption}
       </figcaption>
 
-      <div className="mt-3 flex gap-1" aria-label={`Input array: ${array.join(", ")}`}>
-        {array.map((value, index) => (
-          <div key={index} className="text-center">
-            <span className="grid size-7 place-items-center rounded-md bg-muted font-mono text-xs font-semibold">
-              {value}
-            </span>
-            <span className="mt-0.5 block font-mono text-[0.5rem] text-muted-foreground">
-              {index}
-            </span>
-          </div>
-        ))}
+      <div className="mt-3">
+        <RoughArray values={array} label={`Input array: ${array.join(", ")}`} />
       </div>
 
       <div className="mt-3 overflow-x-auto pb-2">
@@ -170,7 +142,8 @@ export function StaticGist({ content }: { content: SlideContent }) {
           rel="noreferrer"
           className="text-[0.62rem] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
-          Open in LeetCode ↗
+          Open in LeetCode
+          <ExternalLink className="ml-1 inline size-3" aria-hidden="true" />
         </a>
       ) : null}
     >
@@ -191,24 +164,23 @@ function FlowGist({ content }: { content: SlideContent }) {
           {content.gist.caption}
         </figcaption>
 
-        <ol className="mt-4 flex items-center gap-2 overflow-x-auto pb-2">
+        <ol className="mt-4 flex flex-col">
           {nodes.map((node, index) => (
             <Fragment key={node.step.id}>
               <ArrayNode step={node.step} />
               {index < nodes.length - 1 ? (
-                <li className="max-w-32 shrink-0 text-center" aria-label={`Then ${getArrowLabel(
+                <li aria-label={`Then ${getArrowLabel(
                   content.gist.nodes,
                   node.sourceIndex,
                   nodes[index + 1].sourceIndex,
                 )}`}>
-                  <span className="block text-lg text-primary" aria-hidden="true">→</span>
-                  <span className="text-[0.56rem] leading-tight text-muted-foreground">
-                    {getArrowLabel(
+                  <RoughArrow
+                    label={getArrowLabel(
                       content.gist.nodes,
                       node.sourceIndex,
                       nodes[index + 1].sourceIndex,
                     )}
-                  </span>
+                  />
                 </li>
               ) : null}
             </Fragment>

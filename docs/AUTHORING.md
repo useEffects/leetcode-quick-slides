@@ -37,12 +37,18 @@ The route is generated at `/problems/<slug>`.
   variable is updated.
 - Prefer three `flow` snapshots and write exact omitted execution order in
   `transition`. Use `timeline` only if three snapshots cannot preserve timing.
+- Stack representative states vertically and keep every gist free of horizontal
+  scrolling. Use the shared hand-drawn array and arrow primitives rather than custom
+  bordered boxes.
 - For vote algorithms, a count reaching zero does not change the candidate immediately;
   candidate adoption occurs only when the next iteration starts with an empty slot.
 
 ## Revision density
 
 - Slides are for five-second revision, not first-time study.
+- Render only problem-specific teaching cues. Authoring rationale, layout commentary,
+  previous feedback, and explanations of why a certain number of snapshots was chosen
+  belong in this guide, never in slide captions or notes.
 - Keep visible notes to three approach lines, two signals, two tradeoffs, a concise
   complexity proof, and two interview questions.
 - Prefer state arrows and short fragments. Remove duplicated prose.

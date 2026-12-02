@@ -42,7 +42,7 @@
   },
   "gist": {
     "layout": "flow",
-    "caption": "Three snapshots are enough when each arrow states the omitted vote transitions.",
+    "caption": "Candidate 2 survives cancellation with a positive final vote balance.",
     "nodes": [
       {
         "id": "two-leading",

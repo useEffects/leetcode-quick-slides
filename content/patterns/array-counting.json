@@ -39,7 +39,7 @@
   },
   "gist": {
     "layout": "flow",
-    "caption": "Keep three decisive states and put exact omitted execution order on the arrows.",
+    "caption": "Cancel different values, keep the survivors, then verify their real counts.",
     "nodes": [
       {
         "id": "two-leading",

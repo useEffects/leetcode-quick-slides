@@ -1,9 +1,8 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { SlideContent } from "@/lib/content/schema";
 import type { HighlightedLine, HighlightedToken } from "@/lib/highlight";
-import { cn } from "@/lib/utils";
 import { SlidePanel } from "./slide-panel";
 import { StaticGist } from "./static-gist";
 
@@ -38,14 +37,14 @@ function CommentedCode({
 }) {
 
   return (
-    <SlidePanel title="Code" className="flex flex-col">
+    <section className="flex min-h-0 flex-col overflow-hidden px-3 py-3" aria-label="Code">
       {content.kind === "problem" && content.caveat ? (
         <p className="mb-2 bg-muted/25 px-2 py-1 text-[0.62rem] leading-snug text-muted-foreground">
           {content.caveat}
         </p>
       ) : null}
       <ol
-        className="code-surface min-h-0 flex-1 overflow-auto bg-muted/40 py-2 text-[0.6rem] leading-[1.42]"
+        className="code-surface min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-2 text-[0.6rem] leading-[1.42]"
         style={{
           fontFamily: CODE_FONT_FAMILY,
           fontStyle: "normal",
@@ -63,7 +62,7 @@ function CommentedCode({
                 {index + 1}
               </span>
               <code
-                className="min-w-0 whitespace-pre pl-2"
+                className="min-w-0 whitespace-pre-wrap break-words pl-2"
                 style={{
                   fontFamily: "inherit",
                   fontStyle: "normal",
@@ -84,7 +83,54 @@ function CommentedCode({
             </li>
           ))}
       </ol>
-    </SlidePanel>
+    </section>
+  );
+}
+
+function RevisionColumn({ children }: { children: ReactNode }) {
+  return <div className="grid content-start gap-3">{children}</div>;
+}
+
+function RevisionGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="grid gap-1.5">
+      <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
+        {title}
+      </h3>
+      <div className="grid gap-1.5">{children}</div>
+    </section>
+  );
+}
+
+function RevisionItem({
+  label,
+  meta,
+  children,
+}: {
+  label: string;
+  meta?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-0.5">
+      <div className="flex items-start justify-between gap-2">
+        <strong className="text-[0.6rem] leading-snug">{label}</strong>
+        {meta ? (
+          <span className="shrink-0 font-mono text-[0.56rem] text-muted-foreground">
+            {meta}
+          </span>
+        ) : null}
+      </div>
+      <p className="text-[0.58rem] leading-snug text-muted-foreground">
+        {children}
+      </p>
+    </div>
   );
 }
 
@@ -97,87 +143,55 @@ function RevisionNotes({ content }: { content: SlideContent }) {
 
   return (
     <SlidePanel title="Revision notes" className="lg:col-span-2">
-      <div className="grid gap-x-5 gap-y-3 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
-            Approaches
-          </h3>
-          <div className="mt-1.5 grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-            {approaches.map(([label, approach], index) => (
-              <div key={label} className={cn(index === 2 && "text-foreground")}>
-                <div className="flex justify-between gap-2">
-                  <strong className="text-[0.64rem]">{label}</strong>
-                  <span className="font-mono text-[0.56rem] text-muted-foreground">
-                    {approach.time} · {approach.space}
-                  </span>
-                </div>
-                <p className="text-[0.58rem] leading-snug text-muted-foreground">
-                  {approach.idea}
-                </p>
-              </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <RevisionColumn>
+          <RevisionGroup title="Approaches">
+            {approaches.map(([label, approach]) => (
+              <RevisionItem
+                key={label}
+                label={label}
+                meta={`${approach.time} · ${approach.space}`}
+              >
+                {approach.idea}
+              </RevisionItem>
             ))}
-          </div>
-        </div>
+          </RevisionGroup>
+        </RevisionColumn>
 
-        <div className="lg:col-span-4">
-          <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
-            Signals
-          </h3>
-          <ol className="mt-1.5 space-y-0.5">
+        <RevisionColumn>
+          <RevisionGroup title="Signals">
             {content.approaches.hints.slice(0, 2).map((hint, index) => (
-              <li key={hint} className="text-[0.58rem] leading-snug text-muted-foreground">
-                <span className="mr-1 font-mono text-foreground">{index + 1}.</span>
+              <RevisionItem key={hint} label={`${index + 1}.`}>
                 {hint}
-              </li>
+              </RevisionItem>
             ))}
-          </ol>
-
-          <h3 className="mt-2 text-[0.62rem] font-semibold uppercase tracking-wider">
-            Tradeoffs
-          </h3>
-          <div className="mt-1 space-y-0.5">
+          </RevisionGroup>
+          <RevisionGroup title="Tradeoffs">
             {content.approaches.alternatives.slice(0, 2).map((alternative) => (
-              <p key={alternative.name} className="text-[0.58rem] leading-snug text-muted-foreground">
-                <strong className="text-foreground">{alternative.name}:</strong>{" "}
+              <RevisionItem key={alternative.name} label={alternative.name}>
                 {alternative.verdict}
-              </p>
+              </RevisionItem>
             ))}
-          </div>
-        </div>
+          </RevisionGroup>
+        </RevisionColumn>
 
-        <div className="lg:col-span-4">
-          <h3 className="text-[0.62rem] font-semibold uppercase tracking-wider">
-            Cost
-          </h3>
-          <div className="mt-1.5 grid grid-cols-2 gap-3">
-            <div>
-              <strong className="font-mono text-sm">Time {content.complexity.time}</strong>
-              <p className="text-[0.58rem] leading-snug text-muted-foreground">
-                {content.complexity.why}
-              </p>
-            </div>
-            <div>
-              <strong className="font-mono text-sm">Space {content.complexity.space}</strong>
-              <p className="text-[0.58rem] leading-snug text-muted-foreground">
-                {content.complexity.spaceWhy}
-              </p>
-            </div>
-          </div>
-
-          <h3 className="mt-2 text-[0.62rem] font-semibold uppercase tracking-wider">
-            Interview
-          </h3>
-          <div className="mt-1 grid gap-x-3 gap-y-1 sm:grid-cols-2">
+        <RevisionColumn>
+          <RevisionGroup title="Cost">
+            <RevisionItem label={`Time ${content.complexity.time}`}>
+              {content.complexity.why}
+            </RevisionItem>
+            <RevisionItem label={`Space ${content.complexity.space}`}>
+              {content.complexity.spaceWhy}
+            </RevisionItem>
+          </RevisionGroup>
+          <RevisionGroup title="Interview">
             {content.interviewQuestions.slice(0, 2).map((item) => (
-              <div key={item.question}>
-                <p className="text-[0.59rem] font-semibold leading-snug">{item.question}</p>
-                <p className="text-[0.56rem] leading-snug text-muted-foreground">
-                  {item.answer}
-                </p>
-              </div>
+              <RevisionItem key={item.question} label={item.question}>
+                {item.answer}
+              </RevisionItem>
             ))}
-          </div>
-        </div>
+          </RevisionGroup>
+        </RevisionColumn>
       </div>
     </SlidePanel>
   );
@@ -191,8 +205,8 @@ export function SlideDeck({
   highlightedCode: HighlightedLine[];
 }) {
   return (
-    <main className="slide-screen flex w-full flex-1 flex-col">
-      <div className="grid min-h-0 flex-1 gap-1 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(28rem,1fr)_minmax(14rem,0.45fr)]">
+    <main className="slide-screen flex w-full flex-1 flex-col p-3">
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1.12fr_0.88fr] lg:grid-rows-[minmax(28rem,1fr)_minmax(14rem,0.45fr)]">
         <StaticGist content={content} />
         <CommentedCode content={content} highlightedCode={highlightedCode} />
         <RevisionNotes content={content} />

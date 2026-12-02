@@ -42,7 +42,7 @@
   },
   "gist": {
     "layout": "flow",
-    "caption": "Three snapshots show slot fill, cancellation, later refill, and verification.",
+    "caption": "At most two values can exceed n / 3; verify both surviving candidates.",
     "nodes": [
       {
         "id": "two-slots-filled",

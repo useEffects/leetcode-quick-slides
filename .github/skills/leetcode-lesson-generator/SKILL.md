@@ -27,6 +27,10 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Default to three representative `flow` snapshots for quick revision. Put every
   omitted state change in the connecting node's `transition` text in exact execution
   order.
+- Stack snapshots vertically so the gist uses available height and never requires
+  horizontal scrolling.
+- Prefer hand-drawn cells and arrows for state diagrams; keep the visual roughness
+  subtle enough that values and indices remain instantly readable.
 - When timing matters, an arrow must explicitly say which input changes a count, which
   candidate remains unchanged, and which later input performs adoption.
 - Use `gist.layout: "timeline"` with `variables.before` and `variables.after` only when
@@ -42,6 +46,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 ## Explanations
 
 - This product is for revision and quick glance, not first-time study material.
+- Every visible sentence must explain the current algorithm or problem. Never expose
+  authoring rationale, prior user feedback, slide-design decisions, content-count
+  decisions, or phrases such as "these snapshots are enough" in rendered content.
 - Optimize every rendered slide for a five-second scan. Include only facts needed to
   reconstruct the solution.
 - Default visible limits: three approach one-liners, two recognition signals, two
