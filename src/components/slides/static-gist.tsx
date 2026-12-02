@@ -60,10 +60,10 @@ function TimelineGist({ content }: { content: SlideContent }) {
   const result = nodes.at(-1)?.note ?? content.finalScan.join(" ");
 
   return (
-    <figure className="flex min-h-0 flex-1 flex-col justify-center">
-      <figcaption className="text-xs text-muted-foreground">
-        {content.gist.caption}
-      </figcaption>
+    <figure
+      className="flex min-h-0 flex-1 flex-col justify-center"
+      aria-label={content.gist.caption}
+    >
 
       <div className="mt-3">
         <RoughArray values={array} label={`Input array: ${array.join(", ")}`} />
@@ -119,7 +119,7 @@ function TimelineGist({ content }: { content: SlideContent }) {
         </ol>
       </div>
 
-      <p className="mt-2 text-sm font-semibold">
+      <p className="mt-1 text-[0.65rem] font-semibold">
         Result <span className="text-primary">→</span>{" "}
         <span className="font-normal text-muted-foreground">{result}</span>
       </p>
@@ -162,11 +162,10 @@ function FlowGist({ content }: { content: SlideContent }) {
     content.finalScan.join(" ");
 
   return (
-      <figure className="flex min-h-0 flex-1 flex-col justify-center">
-        <figcaption className="text-xs text-muted-foreground">
-          {content.gist.caption}
-        </figcaption>
-
+      <figure
+        className="flex min-h-0 flex-1 flex-col justify-center"
+        aria-label={content.gist.caption}
+      >
         <ol className="mt-2 flex min-h-0 flex-1 flex-col justify-evenly">
           {nodes.map((node, index) => (
             <Fragment key={node.step.id}>
@@ -194,7 +193,7 @@ function FlowGist({ content }: { content: SlideContent }) {
           ))}
         </ol>
 
-        <p className="mt-3 text-sm font-semibold">
+        <p className="mt-1 text-[0.65rem] font-semibold">
           Result <span className="text-primary">→</span>{" "}
           <span className="font-normal text-muted-foreground">{result}</span>
         </p>

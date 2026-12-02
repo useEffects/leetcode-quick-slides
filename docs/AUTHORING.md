@@ -51,6 +51,8 @@ The route is generated at `/problems/<slug>`.
   Compress code typography and rebalance rows instead of adding `overflow: auto`.
 - Audit blank space as well as overflow: navigation, padding, and row ratios should not
   leave a large unused band while another region is constrained.
+- Keep slide chrome minimal: no generic Revision Notes heading or visible gist byline;
+  top-align code and render Result as a compact cue rather than a large headline.
 - For vote algorithms, a count reaching zero does not change the candidate immediately;
   candidate adoption occurs only when the next iteration starts with an empty slot.
 

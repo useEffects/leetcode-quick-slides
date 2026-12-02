@@ -44,6 +44,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Use the available screen deliberately. Avoid fixed row heights or oversized padding
   that leave large empty bands while another section is cramped. Keep navigation
   compact and give the space to the gist, code, and revision notes.
+- Avoid redundant chrome: do not render a generic Revision Notes title or a descriptive
+  byline under the problem heading when the visual states already explain it. Top-align
+  code, and keep the final Result cue smaller than the algorithm states.
 - Prefer hand-drawn cells and arrows for state diagrams; keep the visual roughness
   subtle enough that values and indices remain instantly readable.
 - When timing matters, an arrow must explicitly say which input changes a count, which

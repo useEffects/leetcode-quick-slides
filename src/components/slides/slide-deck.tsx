@@ -51,7 +51,7 @@ function CommentedCode({
       ) : null}
       <ol
         className={cn(
-          "code-surface flex min-h-0 flex-1 flex-col justify-center overflow-hidden py-1",
+          "code-surface flex min-h-0 flex-1 flex-col justify-start overflow-hidden py-1",
           dense
             ? "text-[0.5rem] leading-[1.22]"
             : "text-[0.57rem] leading-[1.34]",
@@ -153,7 +153,7 @@ function RevisionNotes({ content }: { content: SlideContent }) {
   ] as const;
 
   return (
-    <SlidePanel title="Revision notes" className="slide-notes">
+    <SlidePanel className="slide-notes">
       <div className="revision-grid">
         <RevisionColumn>
           <RevisionGroup title="Approaches">
