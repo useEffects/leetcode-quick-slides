@@ -1,0 +1,153 @@
+{
+  "kind": "problem",
+  "slug": "design-browser-history",
+  "title": "Design Browser History",
+  "number": 1472,
+  "playlistOrder": 4,
+  "sequenceOrder": 13,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 214,
+    "pattern": "maintain array's range dynamically"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/design-browser-history/",
+  "patternSlug": null,
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["design", "deque", "history"],
+  "question": "Support visit, back, and forward while preserving the nearest page in each direction.",
+  "target": [
+    "Keep the current page in homepage.",
+    "qback stores pages available behind the current page.",
+    "qforward stores nearest-forward page at the left.",
+    "A new visit clears all forward history."
+  ],
+  "signals": [
+    "Two directional histories around one current item",
+    "Need nearest back and nearest forward page",
+    "A new branch invalidates forward history",
+    "Steps may exceed available history"
+  ],
+  "invariant": {
+    "statement": "qback.pop() returns the nearest back page, while qforward.popleft() returns the nearest forward page.",
+    "formula": "\\text{back}\\;|\\;\\text{current}\\;|\\;\\text{forward}",
+    "mapping": [
+      { "label": "visit", "value": "append current to qback; clear qforward" },
+      { "label": "back", "value": "pop qback; appendleft old current" },
+      { "label": "forward", "value": "popleft qforward; append old current" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "from collections import deque\n\nclass BrowserHistory:\n    def __init__(self, homepage: str):\n        self.homepage = homepage\n        self.qback = deque()\n        self.qforward = deque()\n\n    def visit(self, url: str) -> None:\n        # The current page becomes the nearest back entry.\n        self.qback.append(self.homepage)\n        self.homepage = url\n        # A new branch invalidates every forward page.\n        self.qforward.clear()\n\n    def back(self, steps: int) -> str:\n        # Bound moves so pop() never reads an empty deque.\n        for _ in range(min(steps, len(self.qback))):\n            curr = self.homepage\n            self.homepage = self.qback.pop()\n            # The page just left is the nearest forward page.\n            self.qforward.appendleft(curr)\n\n        return self.homepage\n\n    def forward(self, steps: int) -> str:\n        # Bound moves so popleft() never reads an empty deque.\n        for _ in range(min(steps, len(self.qforward))):\n            curr = self.homepage\n            self.homepage = self.qforward.popleft()\n            # The page just left becomes the nearest back page.\n            self.qback.append(curr)\n\n        return self.homepage",
+    "rules": [
+      "appendleft and popleft keep the nearest forward page first.",
+      "Bound loops by the available deque length.",
+      "visit clears qforward because navigation branched."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Track LC → G → FB → YT, then back(2), then forward(1).",
+    "nodes": [
+      {
+        "id": "visits-build-back",
+        "label": "Visits build back history",
+        "description": "Each visit appends the old current page and clears forward history.",
+        "array": ["LC", "G", "FB", "YT"],
+        "activeIndices": [3],
+        "placedIndices": [0, 1, 2],
+        "pointers": { "current": 3 },
+        "variables": {},
+        "note": "qback = [LC, G, FB] · current = YT · qforward = []"
+      },
+      {
+        "id": "back-two",
+        "label": "back(2)",
+        "transition": "pop FB, then G · [[appendleft keeps FB before YT]]",
+        "description": "The most recently left page must be the first forward destination.",
+        "array": ["LC", "G", "FB", "YT"],
+        "activeIndices": [1],
+        "placedIndices": [0, 2, 3],
+        "pointers": { "current": 1 },
+        "variables": {},
+        "note": "qback = [LC] · current = G · qforward = [FB, YT]"
+      },
+      {
+        "id": "forward-one",
+        "label": "forward(1)",
+        "transition": "popleft returns FB · append old current G to qback",
+        "description": "Nearest-forward ordering is preserved without reversing the deque.",
+        "array": ["LC", "G", "FB", "YT"],
+        "activeIndices": [2],
+        "placedIndices": [0, 1, 3],
+        "pointers": { "current": 2 },
+        "variables": {},
+        "note": "qback = [LC, G] · [[current = FB]] · qforward = [YT]"
+      }
+    ]
+  },
+  "apply": [
+    "Store one current page between two directional deques.",
+    "Move one page per step and update the opposite deque.",
+    "Clamp requested steps to available history."
+  ],
+  "finalScan": [
+    "No scan is needed; each operation returns homepage."
+  ],
+  "pitfalls": [
+    "Appending to the right of qforward reverses nearest-forward order.",
+    "Not clearing qforward after visit preserves an invalid branch.",
+    "Popping more steps than the deque contains raises IndexError."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Store the full timeline in a list and shift/remove entries on every branch.",
+      "time": "O(n) per visit",
+      "space": "O(n)"
+    },
+    "better": {
+      "idea": "Use a list plus current/end pointers; overwrite forward history after visit.",
+      "time": "O(1) per operation",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use qback, homepage, and qforward to move only the requested pages.",
+      "time": "O(min(steps, available))",
+      "space": "O(n)"
+    },
+    "hints": [
+      "The current page belongs in neither deque.",
+      "The nearest forward page must stay at qforward's left edge.",
+      "visit creates a new branch and erases forward history."
+    ],
+    "alternatives": [
+      {
+        "name": "Array with pointers",
+        "verdict": "Offers O(1) back/forward index jumps, but needs careful truncation after visit."
+      },
+      {
+        "name": "Doubly linked list",
+        "verdict": "Models navigation directly, but allocates one node per visit and is more code."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why appendleft and popleft for forward history?",
+      "answer": "Each back step leaves a page that must be visited before pages left earlier, so it is prepended and removed from the left."
+    },
+    {
+      "question": "Why use min(steps, len(deque))?",
+      "answer": "It stops at the oldest/newest available page and prevents pop or popleft from an empty deque."
+    }
+  ],
+  "complexity": {
+    "time": "O(min(steps, available))",
+    "space": "O(n)",
+    "why": "visit is O(1); back and forward perform O(1) deque work once per page actually moved.",
+    "spaceWhy": "Across qback, homepage, and qforward, each visited page is stored once."
+  }
+}

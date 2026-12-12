@@ -141,7 +141,7 @@ export function RoughArray({
   placedIndices = [],
   label,
 }: {
-  values: number[];
+  values: Array<number | string>;
   activeIndices?: number[];
   placedIndices?: number[];
   label: string;

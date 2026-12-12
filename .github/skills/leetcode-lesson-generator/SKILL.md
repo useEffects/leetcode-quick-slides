@@ -51,6 +51,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Show only decision-changing states. Do not narrate routine iterations or list every
   refill, increment, swap, or vote; compress them into one short arrow unless their
   timing is the key invariant being taught.
+- For interval merging, overlap must update only the active interval. Never show an
+  intermediate overlap appended to output; append only on a disjoint boundary and once
+  more after the loop.
 - Stack snapshots vertically so the gist uses available height and never requires
   horizontal scrolling.
 - A slide must fit the viewport without document, panel, code, or diagram scrollbars.
@@ -69,6 +72,8 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Use `gist.layout: "timeline"` with `variables.before` and `variables.after` only when
   the exact chronology cannot be expressed clearly between three snapshots.
 - Keep static diagrams concise: input, decisive state changes, guards/skips, and result.
+- Use short string labels in array cells when the algorithm state is non-numeric (for
+  example browser pages), rather than replacing meaningful state with arbitrary numbers.
 
 ## Ordering
 

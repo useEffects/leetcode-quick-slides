@@ -46,6 +46,7 @@ The route is generated at `/problems/<slug>`.
 - Each node contains a complete representative state; the UI selects start, key transition, and result nodes and summarizes omitted transitions on arrows.
 - Use `note` for the one result the learner should retain from that node.
 - Keep arrays short enough to remain readable on a laptop slide.
+- Gist arrays may use short string labels for non-numeric state such as browser pages.
 - Preserve chronological state. Never merge transitions if doing so changes when a
   variable is updated.
 - Choose snapshots around the decisive invariant or common misconception. If the key
@@ -59,6 +60,8 @@ The route is generated at `/problems/<slug>`.
   `transition`. Use `timeline` only if three snapshots cannot preserve timing.
 - Keep only decision-changing snapshots. Routine iterations belong in one concise
   transition summary, not separate states or a step-by-step sentence.
+- Interval merge gists must keep overlapping states in active `A`; output append occurs
+  only at a gap and for the final `A` after iteration.
 - Stack representative states vertically and keep every gist free of horizontal
   scrolling. Use the shared hand-drawn array and arrow primitives rather than custom
   bordered boxes.

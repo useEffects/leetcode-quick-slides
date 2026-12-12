@@ -10,7 +10,7 @@ const gistNodeSchema = z.object({
   label: z.string().min(1),
   transition: z.string().min(1).optional(),
   description: z.string().min(1),
-  array: z.array(z.number().int()).min(1),
+  array: z.array(z.union([z.number().int(), z.string().min(1)])).min(1),
   activeIndices: z.array(z.number().int().nonnegative()).default([]),
   placedIndices: z.array(z.number().int().nonnegative()).default([]),
   pointers: z.record(z.string().min(1), z.number().int()).default({}),

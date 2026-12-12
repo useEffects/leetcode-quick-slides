@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
 import cyclicPatternRaw from "../../../content/patterns/cyclic-sort.json";
+import intervalPatternRaw from "../../../content/patterns/interval-merge.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
@@ -11,11 +12,13 @@ import rotateRaw from "../../../content/problems/rotate-array.json";
 import mountainRaw from "../../../content/problems/longest-mountain-in-array.json";
 import distanceRaw from "../../../content/problems/maximize-distance-to-closest-person.json";
 import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-game.json";
+import browserRaw from "../../../content/problems/design-browser-history.json";
+import mergeRaw from "../../../content/problems/merge-intervals.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
 const index = validateContentSet(
-  [countingPatternRaw, cyclicPatternRaw],
+  [countingPatternRaw, cyclicPatternRaw, intervalPatternRaw],
   [
     majorityRaw,
     majorityTwoRaw,
@@ -27,6 +30,8 @@ const index = validateContentSet(
     mountainRaw,
     distanceRaw,
     winnerRaw,
+    browserRaw,
+    mergeRaw,
   ],
 );
 
@@ -77,12 +82,21 @@ describe("getSlideNavigation", () => {
     expect(
       getSlideNavigation(index, "maximize-distance-to-closest-person").next?.href,
     ).toBe("/problems/find-the-winner-of-an-array-game");
+    expect(
+      getSlideNavigation(index, "find-the-winner-of-an-array-game").next?.href,
+    ).toBe("/problems/design-browser-history");
+    expect(getSlideNavigation(index, "design-browser-history").next?.href).toBe(
+      "/patterns/interval-merge",
+    );
+    expect(getSlideNavigation(index, "interval-merge").next?.href).toBe(
+      "/problems/merge-intervals",
+    );
   });
 
   it("omits previous and next at the sequence boundaries", () => {
     expect(getSlideNavigation(index, "array-counting").previous).toBeUndefined();
     expect(
-      getSlideNavigation(index, "find-the-winner-of-an-array-game").next,
+      getSlideNavigation(index, "merge-intervals").next,
     ).toBeUndefined();
   });
 });

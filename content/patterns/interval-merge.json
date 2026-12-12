@@ -1,0 +1,149 @@
+{
+  "kind": "pattern",
+  "slug": "interval-merge",
+  "title": "Interval Merge",
+  "playlistOrder": 3,
+  "sequenceOrder": 14,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "pattern": "compare two intervals each round"
+  },
+  "summary": "Sort intervals, keep one active interval, and finalize it only when the next interval is disjoint.",
+  "topics": ["intervals", "sorting", "line-sweep"],
+  "problemSlugs": ["merge-intervals"],
+  "question": "After sorting by start, can one active interval absorb every overlap until a true gap appears?",
+  "target": [
+    "Sort intervals by start.",
+    "Keep A as the current merged interval.",
+    "Overlap extends A without appending.",
+    "A gap finalizes A and starts a new active interval."
+  ],
+  "signals": [
+    "Intervals must be merged, grouped, or compared",
+    "Sorting makes possible overlaps adjacent",
+    "Need one finalized output per disjoint block",
+    "Touching endpoints may count as overlap"
+  ],
+  "invariant": {
+    "statement": "A contains the complete merge of the current overlapping block and is not appended until the block ends.",
+    "formula": "a_{end}\\ge b_{start}\\Rightarrow A=[a_{start},\\max(a_{end},b_{end})]",
+    "mapping": [
+      { "label": "overlap", "value": "replace A only" },
+      { "label": "disjoint", "value": "append A; A = B" },
+      { "label": "loop end", "value": "append final A" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n\n    intervals.sort()\n    A = intervals[0]\n    ans = []\n\n    for B in intervals[1:]:\n        a_start, a_end = A\n        b_start, b_end = B\n\n        if a_end >= b_start:\n            # Keep the merged block active; do not append it yet.\n            A = [a_start, max(a_end, b_end)]\n        else:\n            # The gap proves A cannot overlap any later interval.\n            ans.append(A)\n            A = B\n\n    ans.append(A)\n    return ans",
+    "rules": [
+      "Sort before comparing adjacent intervals.",
+      "Never append an intermediate overlapping A.",
+      "Append the final A after the loop."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Merge [1,3], [2,6], [8,10], [15,18] one active interval at a time.",
+    "nodes": [
+      {
+        "id": "active-first",
+        "label": "Start active A",
+        "description": "The first sorted interval becomes the current block.",
+        "array": ["[1,3]", "[2,6]", "[8,10]", "[15,18]"],
+        "activeIndices": [0],
+        "placedIndices": [],
+        "pointers": { "A": 0 },
+        "variables": {},
+        "note": "A = [1,3] · ans = []"
+      },
+      {
+        "id": "overlap-held",
+        "label": "Overlap stays active",
+        "transition": "[1,3] overlaps [2,6] → A becomes [1,6] · [[ans stays empty]]",
+        "description": "The merged interval may still overlap the next interval.",
+        "array": ["[1,6]", "[8,10]", "[15,18]"],
+        "activeIndices": [0],
+        "placedIndices": [],
+        "pointers": { "A": 0 },
+        "variables": {},
+        "note": "do not append intermediate A"
+      },
+      {
+        "id": "gap-finalizes",
+        "label": "Gap finalizes A",
+        "transition": "[1,6] is disjoint from [8,10] → append A · final loop append keeps [15,18]",
+        "description": "A gap proves the active block cannot merge with any later start.",
+        "array": ["[1,6]", "[8,10]", "[15,18]"],
+        "activeIndices": [1],
+        "placedIndices": [0, 2],
+        "pointers": { "A": 1 },
+        "variables": {},
+        "note": "Answer = [1,6], [8,10], [15,18] · [[three disjoint blocks]]"
+      }
+    ]
+  },
+  "apply": [
+    "Sort so all possible extensions of A appear next.",
+    "Replace A on overlap; append A only on a gap.",
+    "Flush the last active interval after iteration."
+  ],
+  "finalScan": [
+    "No scan is needed; ans is built when blocks become final."
+  ],
+  "pitfalls": [
+    "Appending A during every overlap duplicates intermediate states.",
+    "Forgetting the final append loses the last block.",
+    "Skipping the empty-input guard reads intervals[0]."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Repeatedly search all pairs for overlaps and replace them until none remain.",
+      "time": "O(n²)",
+      "space": "O(n)"
+    },
+    "better": {
+      "idea": "Sort intervals, then compare one active A with each B.",
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "The sorted one-active-interval sweep is comparison-optimal for unsorted input.",
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "hints": [
+      "After sorting, only the next interval can extend A.",
+      "An overlap changes A, not ans.",
+      "A gap makes the old A final forever."
+    ],
+    "alternatives": [
+      {
+        "name": "Event line sweep",
+        "verdict": "Useful for overlap counts, but overkill when merged ranges are the output."
+      },
+      {
+        "name": "In-place output prefix",
+        "verdict": "Can reuse intervals for output, but the same active-interval invariant remains."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why can A be appended at the first gap?",
+      "answer": "Every later interval starts at least as far right, so none can overlap A."
+    },
+    {
+      "question": "Why append A after the loop?",
+      "answer": "The last active block has no later disjoint interval to trigger its append."
+    }
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "why": "Sorting dominates; the sweep compares each B once.",
+    "spaceWhy": "ans stores the merged output; sorting may also use implementation-dependent auxiliary space."
+  }
+}

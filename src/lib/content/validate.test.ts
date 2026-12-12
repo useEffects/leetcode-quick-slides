@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import patternRaw from "../../../content/patterns/cyclic-sort.json";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
+import intervalPatternRaw from "../../../content/patterns/interval-merge.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
 import positiveRaw from "../../../content/problems/first-missing-positive.json";
@@ -11,9 +12,11 @@ import rotateRaw from "../../../content/problems/rotate-array.json";
 import mountainRaw from "../../../content/problems/longest-mountain-in-array.json";
 import distanceRaw from "../../../content/problems/maximize-distance-to-closest-person.json";
 import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-game.json";
+import browserRaw from "../../../content/problems/design-browser-history.json";
+import mergeRaw from "../../../content/problems/merge-intervals.json";
 import { validateContentSet } from "./validate";
 
-const patterns = [patternRaw, countingPatternRaw];
+const patterns = [patternRaw, countingPatternRaw, intervalPatternRaw];
 const problems = [
   disappearedRaw,
   duplicateRaw,
@@ -25,6 +28,8 @@ const problems = [
   mountainRaw,
   distanceRaw,
   winnerRaw,
+  browserRaw,
+  mergeRaw,
 ];
 
 describe("validateContentSet", () => {
@@ -40,9 +45,13 @@ describe("validateContentSet", () => {
       "majority-element",
       "majority-element-ii",
     ]);
+    expect(index.patternBySlug.get("interval-merge")?.problemSlugs).toEqual([
+      "merge-intervals",
+    ]);
     expect(index.patterns.map((pattern) => pattern.slug)).toEqual([
       "array-counting",
       "cyclic-sort",
+      "interval-merge",
     ]);
     expect(
       index.problems
@@ -67,12 +76,17 @@ describe("validateContentSet", () => {
       "longest-mountain-in-array",
       "maximize-distance-to-closest-person",
       "find-the-winner-of-an-array-game",
+      "design-browser-history",
+      "interval-merge",
+      "merge-intervals",
     ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
     expect(index.problemBySlug.get("longest-mountain-in-array")?.source?.order).toBe(207);
     expect(index.problemBySlug.get("maximize-distance-to-closest-person")?.source?.order).toBe(209);
     expect(index.problemBySlug.get("find-the-winner-of-an-array-game")?.source?.order).toBe(212);
+    expect(index.problemBySlug.get("design-browser-history")?.source?.order).toBe(214);
+    expect(index.problemBySlug.get("merge-intervals")?.source?.order).toBe(216);
   });
 
   it("rejects duplicate problem numbers", () => {
@@ -182,5 +196,29 @@ describe("validateContentSet", () => {
     expect(winnerRaw.gist.nodes[1].transition).toContain(
       "count resets to 1, not 0",
     );
+  });
+
+  it("preserves browser-history deque direction", () => {
+    const code = browserRaw.template.code;
+    expect(code).toContain("self.qforward.appendleft(curr)");
+    expect(code).toContain("self.homepage = self.qforward.popleft()");
+    expect(code).toContain("range(min(steps, len(self.qback)))");
+    expect(code).toContain("range(min(steps, len(self.qforward)))");
+    expect(browserRaw.gist.nodes[1].transition).toContain(
+      "appendleft keeps FB before YT",
+    );
+  });
+
+  it("appends merged intervals only when complete", () => {
+    const code = mergeRaw.template.code;
+    expect(code).toContain("if not intervals:\n            return []");
+    expect(code).toContain("A = [a_start, max(a_end, b_end)]");
+    expect(code).toContain("ans.append(A)\n                A = B");
+    expect(code).toContain("ans.append(A)\n\n        return ans");
+    expect(mergeRaw.gist.nodes[0].note).toContain("ans stays empty");
+    expect(mergeRaw.gist.nodes[1].transition).toContain(
+      "intermediate A was never appended",
+    );
+    expect(mergeRaw.gist.nodes[2].transition).toContain("append final A");
   });
 });
