@@ -10,6 +10,7 @@ import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import rotateRaw from "../../../content/problems/rotate-array.json";
 import mountainRaw from "../../../content/problems/longest-mountain-in-array.json";
 import distanceRaw from "../../../content/problems/maximize-distance-to-closest-person.json";
+import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-game.json";
 import { validateContentSet } from "./validate";
 
 const patterns = [patternRaw, countingPatternRaw];
@@ -23,6 +24,7 @@ const problems = [
   duplicatesRaw,
   mountainRaw,
   distanceRaw,
+  winnerRaw,
 ];
 
 describe("validateContentSet", () => {
@@ -64,11 +66,13 @@ describe("validateContentSet", () => {
       "find-duplicate-number",
       "longest-mountain-in-array",
       "maximize-distance-to-closest-person",
+      "find-the-winner-of-an-array-game",
     ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
     expect(index.problemBySlug.get("longest-mountain-in-array")?.source?.order).toBe(207);
     expect(index.problemBySlug.get("maximize-distance-to-closest-person")?.source?.order).toBe(209);
+    expect(index.problemBySlug.get("find-the-winner-of-an-array-game")?.source?.order).toBe(212);
   });
 
   it("rejects duplicate problem numbers", () => {
@@ -166,5 +170,17 @@ describe("validateContentSet", () => {
     expect(code).toContain("distance = j - i");
     expect(code).toContain("ans = max(ans, distance // 2)");
     expect(code).toContain("return max(ans, n - i - 1)");
+  });
+
+  it("preserves the authoritative array-game style", () => {
+    const code = winnerRaw.template.code;
+    expect(code).toContain("q = deque(arr)");
+    expect(code).toContain("k = min(k, n)");
+    expect(code).toContain("chall = arr[i]");
+    expect(code).toContain("count = 1\n                champ = chall");
+    expect(code).toContain("return champ");
+    expect(winnerRaw.gist.nodes[1].transition).toContain(
+      "count resets to 1, not 0",
+    );
   });
 });

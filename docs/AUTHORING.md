@@ -32,6 +32,8 @@ The route is generated at `/patterns/<slug>`.
 8. Include `caveat` when the shown technique depends on mutation or narrower assumptions than a common version of the problem.
    When authenticated history has no accepted submission, preserve the demonstrated
    style without claiming acceptance; do not expose that provenance in slide prose.
+   Preserve user-supplied setup lines even if unused, and account for their actual
+   memory cost in Complexity.
 9. Fill the approach ladder with a real brute-force baseline, an improved baseline, the constraint-matched solution, derivation hints, and honest alternative tradeoffs.
 10. Explain both time and space bounds; do not provide complexity labels without the amortized/storage argument.
 

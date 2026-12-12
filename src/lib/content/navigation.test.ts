@@ -10,6 +10,7 @@ import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
 import rotateRaw from "../../../content/problems/rotate-array.json";
 import mountainRaw from "../../../content/problems/longest-mountain-in-array.json";
 import distanceRaw from "../../../content/problems/maximize-distance-to-closest-person.json";
+import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-game.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
@@ -25,6 +26,7 @@ const index = validateContentSet(
     duplicateRaw,
     mountainRaw,
     distanceRaw,
+    winnerRaw,
   ],
 );
 
@@ -72,12 +74,15 @@ describe("getSlideNavigation", () => {
     expect(getSlideNavigation(index, "longest-mountain-in-array").next?.href).toBe(
       "/problems/maximize-distance-to-closest-person",
     );
+    expect(
+      getSlideNavigation(index, "maximize-distance-to-closest-person").next?.href,
+    ).toBe("/problems/find-the-winner-of-an-array-game");
   });
 
   it("omits previous and next at the sequence boundaries", () => {
     expect(getSlideNavigation(index, "array-counting").previous).toBeUndefined();
     expect(
-      getSlideNavigation(index, "maximize-distance-to-closest-person").next,
+      getSlideNavigation(index, "find-the-winner-of-an-array-game").next,
     ).toBeUndefined();
   });
 });

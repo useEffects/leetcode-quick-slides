@@ -1,0 +1,153 @@
+{
+  "kind": "problem",
+  "slug": "find-the-winner-of-an-array-game",
+  "title": "Find the Winner of an Array Game",
+  "number": 1535,
+  "playlistOrder": 3,
+  "sequenceOrder": 12,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 212,
+    "pattern": "simulation"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-winner-of-an-array-game/",
+  "patternSlug": null,
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["arrays", "simulation", "running-champion"],
+  "question": "Which value first wins k consecutive front-of-array comparisons?",
+  "target": [
+    "Cap k at n.",
+    "Keep champ as the current front winner.",
+    "Each next arr[i] is the next challenger.",
+    "A new champ starts with count = 1."
+  ],
+  "signals": [
+    "Repeated front winner versus next challenger",
+    "Loser rotates behind unseen challengers",
+    "Need k consecutive wins",
+    "The maximum eventually survives forever"
+  ],
+  "invariant": {
+    "statement": "After processing arr[i], champ is the winner of every comparison seen so far and count is its current consecutive-win streak.",
+    "formula": "\\text{new champ}\\Rightarrow\\text{count}=1",
+    "mapping": [
+      { "label": "champ wins", "value": "count += 1" },
+      { "label": "challenger wins", "value": "champ = chall; count = 1" },
+      { "label": "count = k", "value": "return champ" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def getWinner(self, arr: list[int], k: int) -> int:\n        q = deque(arr)\n        n = len(arr)\n\n        # After one full pass the maximum survives forever, so larger k is equivalent.\n        k = min(k, n)\n\n        champ = arr[0]\n        count = 0\n\n        for i in range(1, n):\n            # The next original value is the next front challenger.\n            chall = arr[i]\n\n            if champ > chall:\n                count += 1\n\n            else:\n                # The challenger just earned its first consecutive win.\n                count = 1\n                champ = chall\n\n            if count == k:\n                return champ\n\n        # After n-1 comparisons, champ is the maximum and keeps winning.\n        return champ",
+    "rules": [
+      "Preserve q = deque(arr) from the final supplied style.",
+      "Reset a new champion to count = 1, not zero.",
+      "After one pass, the surviving champ is the maximum."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Simulate [2,1,3,5,4,6,7] with k = 2 using one running champion.",
+    "nodes": [
+      {
+        "id": "champ-wins",
+        "label": "Champion earns a win",
+        "description": "2 beats challenger 1 and remains at the front.",
+        "array": [2, 1, 3, 5, 4, 6, 7],
+        "activeIndices": [0, 1],
+        "placedIndices": [],
+        "pointers": { "i": 1 },
+        "variables": {},
+        "note": "champ = 2 · count = 1"
+      },
+      {
+        "id": "challenger-takes-over",
+        "label": "Challenger becomes champion",
+        "transition": "chall = 3 > champ = 2 → [[count resets to 1, not 0]]",
+        "description": "The winning challenger has already earned its first win.",
+        "array": [2, 1, 3, 5, 4, 6, 7],
+        "activeIndices": [0, 2],
+        "placedIndices": [],
+        "pointers": { "i": 2 },
+        "variables": {},
+        "note": "champ = 3 · count = 1"
+      },
+      {
+        "id": "winner-reaches-k",
+        "label": "Streak reaches k",
+        "transition": "5 takes over with count = 1 · 5 beats 4 → count = 2",
+        "description": "The first champion to reach k consecutive wins returns immediately.",
+        "array": [2, 1, 3, 5, 4, 6, 7],
+        "activeIndices": [3, 4],
+        "placedIndices": [],
+        "pointers": { "i": 4 },
+        "variables": {},
+        "note": "[[Answer = 5]]"
+      }
+    ]
+  },
+  "apply": [
+    "Treat arr[0] as the initial front champion.",
+    "Compare each unseen value once as the next challenger.",
+    "Return at k wins or return the final maximum survivor."
+  ],
+  "finalScan": [
+    "No queue replay is needed; the one-pass survivor is the final champion."
+  ],
+  "pitfalls": [
+    "Resetting count to zero after a challenger wins.",
+    "Removing the supplied q = deque(arr) line.",
+    "Continuing simulation after the maximum has survived the full pass."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Rotate an actual deque after every comparison until a streak reaches k.",
+      "time": "O(n + k)",
+      "space": "O(n)"
+    },
+    "better": {
+      "idea": "Track the front champion and compare it with each next challenger once.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use champ/count in one pass while preserving the supplied q = deque(arr) setup.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "hints": [
+      "The current winner stays at the front.",
+      "Unseen values challenge in original order.",
+      "A challenger win is already streak win number one."
+    ],
+    "alternatives": [
+      {
+        "name": "Drop unused q",
+        "verdict": "The champion scan itself needs O(1) space, but the displayed final style intentionally retains q = deque(arr)."
+      },
+      {
+        "name": "Find maximum only",
+        "verdict": "Works only when k guarantees the game lasts until the maximum; it misses earlier winners for small k."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why does a new champion start at count = 1?",
+      "answer": "It became champion by winning the current comparison, so that win is already the first in its streak."
+    },
+    {
+      "question": "Why cap k and return the final champion?",
+      "answer": "After n-1 comparisons every value has challenged; the maximum is the survivor and wins every later round."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)",
+    "why": "The for-loop compares each challenger once; early return may stop sooner.",
+    "spaceWhy": "The supplied q = deque(arr) line materializes an O(n) deque even though the champion scan uses scalar state."
+  }
+}
