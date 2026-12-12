@@ -8,6 +8,8 @@ import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
 import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import rotateRaw from "../../../content/problems/rotate-array.json";
+import mountainRaw from "../../../content/problems/longest-mountain-in-array.json";
+import distanceRaw from "../../../content/problems/maximize-distance-to-closest-person.json";
 import { validateContentSet } from "./validate";
 
 const patterns = [patternRaw, countingPatternRaw];
@@ -19,6 +21,8 @@ const problems = [
   majorityTwoRaw,
   rotateRaw,
   duplicatesRaw,
+  mountainRaw,
+  distanceRaw,
 ];
 
 describe("validateContentSet", () => {
@@ -58,9 +62,13 @@ describe("validateContentSet", () => {
       "find-all-duplicates",
       "find-all-numbers-disappeared",
       "find-duplicate-number",
+      "longest-mountain-in-array",
+      "maximize-distance-to-closest-person",
     ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
+    expect(index.problemBySlug.get("longest-mountain-in-array")?.source?.order).toBe(207);
+    expect(index.problemBySlug.get("maximize-distance-to-closest-person")?.source?.order).toBe(209);
   });
 
   it("rejects duplicate problem numbers", () => {
@@ -135,5 +143,28 @@ describe("validateContentSet", () => {
     expect(cancellation?.transition).toContain("candidates remain 1 and 2");
     expect(refill?.transition).toContain("zero-count slots refill");
     expect(refill?.transition).toContain("verify survivors by real frequency");
+  });
+
+  it("preserves the requested mountain state transitions", () => {
+    const code = mountainRaw.template.code;
+    expect(code).toContain("curr = arr[i]");
+    expect(code).toContain("if state == 2:\n                    running = 2");
+    expect(code).toContain("elif state == 2:");
+    expect(code).toContain("state = 0\n                running = 1");
+    expect(mountainRaw.gist.nodes[1].transition).toContain(
+      "state 1 becomes state 2",
+    );
+    expect(mountainRaw.gist.nodes[2].transition).toContain(
+      "fresh ascent starts at running = 2",
+    );
+  });
+
+  it("preserves the authoritative closest-seat control flow", () => {
+    const code = distanceRaw.template.code;
+    expect(code.indexOf("if i == -1:")).toBeLessThan(code.indexOf("else:"));
+    expect(code).toContain("distance = j");
+    expect(code).toContain("distance = j - i");
+    expect(code).toContain("ans = max(ans, distance // 2)");
+    expect(code).toContain("return max(ans, n - i - 1)");
   });
 });

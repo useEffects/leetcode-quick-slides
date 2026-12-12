@@ -24,6 +24,25 @@ import { cn } from "@/lib/utils";
 
 const all = "All";
 
+function groupConsecutiveProblems(problems: ProblemContent[]) {
+  const sorted = [...problems].sort(
+    (left, right) => left.sequenceOrder - right.sequenceOrder,
+  );
+  const groups: ProblemContent[][] = [];
+
+  for (const problem of sorted) {
+    const current = groups.at(-1);
+    const previous = current?.at(-1);
+    if (!current || !previous || problem.sequenceOrder !== previous.sequenceOrder + 1) {
+      groups.push([problem]);
+    } else {
+      current.push(problem);
+    }
+  }
+
+  return groups;
+}
+
 function PatternIcon({ slug }: { slug: string }) {
   if (slug === "array-counting") {
     return <Tally5 className="size-4" aria-hidden="true" />;
@@ -74,20 +93,20 @@ export function CatalogClient({
         (problem) => problem.patternSlug === pattern.slug,
       ),
     }));
-    const standalone = filtered.filter((problem) => problem.patternSlug === null);
+    const standaloneGroups = groupConsecutiveProblems(
+      filtered.filter((problem) => problem.patternSlug === null),
+    );
 
     return [
       ...patternSections,
-      ...(standalone.length > 0
-        ? [{
-            key: "standalone",
-            order: Math.min(...standalone.map((problem) => problem.sequenceOrder)),
+      ...standaloneGroups.map((standalone, index) => ({
+            key: `standalone-${index}`,
+            order: standalone[0].sequenceOrder,
             pattern: null,
             title: "",
             summary: "",
             problems: standalone,
-          }]
-        : []),
+          })),
     ].sort((left, right) => left.order - right.order);
   }, [filtered, patterns]);
 

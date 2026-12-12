@@ -13,6 +13,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Prefer the user's accepted LeetCode submission when one exists.
 - Preserve its signature, variable names, branch order, control flow, and return shape.
 - Add concise teaching comments without replacing the user's implementation.
+- If authenticated history contains no accepted submission, use the user's demonstrated
+  style with only explicitly requested correctness fixes. Never label that code as an
+  accepted submission, and never expose submission provenance as visible slide prose.
 
 ## Static gist correctness
 

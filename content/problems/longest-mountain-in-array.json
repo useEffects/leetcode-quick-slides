@@ -1,0 +1,153 @@
+{
+  "kind": "problem",
+  "slug": "longest-mountain-in-array",
+  "title": "Longest Mountain in an Array",
+  "number": 845,
+  "playlistOrder": 1,
+  "sequenceOrder": 10,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 207,
+    "pattern": "use finite state machine"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/longest-mountain-in-array/",
+  "patternSlug": null,
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["arrays", "finite-state-machine", "single-pass"],
+  "question": "What is the longest contiguous run that strictly rises and then strictly falls?",
+  "target": [
+    "State 0 waits; state 1 tracks an ascent; state 2 tracks a valid descent.",
+    "A rise after descent starts a fresh ascent with running = 2.",
+    "Only descent states can update ans.",
+    "Equality resets state and running."
+  ],
+  "signals": [
+    "Need one contiguous up-then-down segment",
+    "Equal neighbors break the segment",
+    "Single-pass state tracking is preferred",
+    "Ascent without descent is not a mountain"
+  ],
+  "invariant": {
+    "statement": "running is the length of the current strict run; ans updates only after an ascent has transitioned into descent.",
+    "formula": "\\text{valid mountain}=\\text{state }1\\to\\text{state }2",
+    "mapping": [
+      { "label": "state 0", "value": "reset / waiting" },
+      { "label": "state 1", "value": "strictly rising" },
+      { "label": "state 2", "value": "strictly falling" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def longestMountain(self, arr: list[int]) -> int:\n        state = 0\n        ans = 0\n        n = len(arr)\n        running = 1\n\n        for i in range(1, n):\n            prev = arr[i - 1]\n            curr = arr[i]\n\n            if curr > prev:\n                # A rise after a completed descent begins a fresh ascent.\n                if state == 2:\n                    running = 2\n                else:\n                    running += 1\n                state = 1\n\n            elif curr < prev:\n                # A valid descent requires a prior ascent.\n                if state == 1:\n                    state = 2\n                    running += 1\n                    ans = max(ans, running)\n\n                elif state == 2:\n                    # Continue the same mountain's descending side.\n                    running += 1\n                    ans = max(ans, running)\n\n                else:\n                    running = 1\n\n            else:\n                # Equality breaks strictness; do not record ascent-only runs.\n                state = 0\n                running = 1\n\n        return ans",
+    "rules": [
+      "Update ans only in state 2.",
+      "A descent-to-rise transition resets running to 2.",
+      "Equality resets without recording an ascent-only run."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Track [2,1,4,7,3,2,5] through rise, valid descent, and restart.",
+    "nodes": [
+      {
+        "id": "ascent-built",
+        "label": "Ascent exists",
+        "description": "1 < 4 < 7 builds state 1, but there is no mountain yet.",
+        "array": [2, 1, 4, 7, 3, 2, 5],
+        "activeIndices": [1, 2, 3],
+        "placedIndices": [],
+        "pointers": { "i": 3 },
+        "variables": {},
+        "note": "state = 1 · running = 3 · [[ans stays 0]]"
+      },
+      {
+        "id": "descent-validates",
+        "label": "First descent validates",
+        "transition": "curr = 3 < prev = 7 → [[state 1 becomes state 2]]",
+        "description": "The first falling edge proves that the rising run is a mountain.",
+        "array": [2, 1, 4, 7, 3, 2, 5],
+        "activeIndices": [3, 4],
+        "placedIndices": [],
+        "pointers": { "i": 4 },
+        "variables": {},
+        "note": "state = 2 · running = 4 · ans = 4"
+      },
+      {
+        "id": "finish-and-restart",
+        "label": "Finish, then restart",
+        "transition": "3 > 2 extends descent → ans = 5 · 2 < 5 → [[fresh ascent starts at running = 2]]",
+        "description": "The next rise cannot extend the old mountain.",
+        "array": [2, 1, 4, 7, 3, 2, 5],
+        "activeIndices": [1, 2, 3, 4, 5],
+        "placedIndices": [],
+        "pointers": { "i": 6 },
+        "variables": {},
+        "note": "[[Answer = 5]]"
+      }
+    ]
+  },
+  "apply": [
+    "Track whether the current strict run is waiting, rising, or falling.",
+    "Record only after a rise has begun falling.",
+    "Restart correctly on rise-after-fall or equality."
+  ],
+  "finalScan": [
+    "No final scan is needed; ans is updated during valid descents."
+  ],
+  "pitfalls": [
+    "Counting a pure ascent as a mountain.",
+    "Letting a rise after descent extend the old mountain.",
+    "Recording a run when equal values reset strictness."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Try each peak and expand left/right while slopes remain strict.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Precompute increasing lengths from the left and decreasing lengths from the right.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Use state and running to track one strict run in a single pass.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "A mountain becomes valid only on its first descent.",
+      "State 2 may continue descending for many values.",
+      "Rise-after-fall starts a new candidate ascent."
+    ],
+    "alternatives": [
+      {
+        "name": "Peak expansion",
+        "verdict": "Readable and O(n) with careful skipping, but the state machine is more direct for this coding style."
+      },
+      {
+        "name": "Two auxiliary arrays",
+        "verdict": "Simple slope accounting, but spends O(n) extra space."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why can ans update only during descent?",
+      "answer": "Before a descent, the run has no falling side and is only an ascent, not a mountain."
+    },
+    {
+      "question": "Why does rise-after-fall set running = 2?",
+      "answer": "The previous value and current larger value form the first two points of a new ascent."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "The loop reads each curr once and performs constant state updates.",
+    "spaceWhy": "Only state, ans, n, running, prev, curr, and i are stored."
+  }
+}

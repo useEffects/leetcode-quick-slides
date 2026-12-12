@@ -1,0 +1,153 @@
+{
+  "kind": "problem",
+  "slug": "maximize-distance-to-closest-person",
+  "title": "Maximize Distance to Closest Person",
+  "number": 849,
+  "playlistOrder": 2,
+  "sequenceOrder": 11,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 209,
+    "pattern": "count continuous elements"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-distance-to-closest-person/",
+  "patternSlug": null,
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["arrays", "gaps", "single-pass"],
+  "question": "Choose an empty seat that maximizes the distance to the nearest occupied seat.",
+  "target": [
+    "Track i, the previous occupied index.",
+    "The first occupied seat resolves the leading gap.",
+    "Later occupied seats resolve interior gaps with distance // 2.",
+    "After the loop, compare the trailing gap."
+  ],
+  "signals": [
+    "Binary array with occupied endpoints or gaps",
+    "Need the best nearest-neighbor distance",
+    "Interior gaps split between two occupied seats",
+    "Edge gaps have only one neighbor"
+  ],
+  "invariant": {
+    "statement": "When j reaches an occupied seat, every empty seat since i can be scored permanently.",
+    "formula": "\\max(\\text{leading},\\lfloor(j-i)/2\\rfloor,\\text{trailing})",
+    "mapping": [
+      { "label": "i = -1", "value": "no occupied seat seen" },
+      { "label": "interior", "value": "(j - i) // 2" },
+      { "label": "trailing", "value": "n - i - 1" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def maxDistToClosest(self, seats: list[int]) -> int:\n        i = -1\n        ans = 0\n        n = len(seats)\n\n        for j, seat in enumerate(seats):\n            if seat == 1:\n                distance = 0\n                if i == -1:\n                    # Before the first occupied seat, use the whole leading gap.\n                    distance = j\n                    ans = max(ans, distance)\n\n                else:\n                    # Between occupied seats, the best seat is at the midpoint.\n                    distance = j - i\n                    ans = max(ans, distance // 2)\n\n                # This occupied seat becomes the left boundary of the next gap.\n                i = j\n\n        # The trailing gap has no occupied seat on its right.\n        return max(ans, n - i - 1)",
+    "rules": [
+      "Use the whole gap at either edge.",
+      "Use half the distance for an interior gap.",
+      "Update i only when seat == 1."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Score leading, interior, and trailing gaps in [0,0,1,0,0,0,1,0,0,0].",
+    "nodes": [
+      {
+        "id": "leading-gap",
+        "label": "First occupied seat",
+        "description": "j = 2 closes the leading gap while i is still -1.",
+        "array": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+        "activeIndices": [0, 1, 2],
+        "placedIndices": [],
+        "pointers": { "j": 2 },
+        "variables": {},
+        "note": "i = -1 · distance = j = 2 · ans = 2"
+      },
+      {
+        "id": "interior-gap",
+        "label": "Interior midpoint",
+        "transition": "next occupied seat at j = 6 → distance = 6 - 2 = 4 · [[nearest distance = 4 // 2 = 2]]",
+        "description": "Two occupied boundaries split the interior gap.",
+        "array": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+        "activeIndices": [2, 3, 4, 5, 6],
+        "placedIndices": [],
+        "pointers": { "i": 2, "j": 6 },
+        "variables": {},
+        "note": "ans stays 2 · i becomes 6"
+      },
+      {
+        "id": "trailing-gap",
+        "label": "Trailing edge wins",
+        "transition": "loop ends → trailing = n - i - 1 = 3",
+        "description": "The right edge has only one occupied neighbor.",
+        "array": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+        "activeIndices": [6, 7, 8, 9],
+        "placedIndices": [],
+        "pointers": { "i": 6 },
+        "variables": {},
+        "note": "[[Answer = max(2, 3) = 3]]"
+      }
+    ]
+  },
+  "apply": [
+    "Resolve each gap when its right occupied boundary appears.",
+    "Treat leading and trailing gaps separately.",
+    "Keep the best nearest-seat distance in ans."
+  ],
+  "finalScan": [
+    "The return expression handles the unresolved trailing gap."
+  ],
+  "pitfalls": [
+    "Dividing edge gaps by two.",
+    "Forgetting to update i after an occupied seat.",
+    "Ignoring the trailing gap after the loop."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "For every empty seat, scan outward to find the nearest occupied seat.",
+      "time": "O(n²)",
+      "space": "O(1)"
+    },
+    "better": {
+      "idea": "Precompute nearest occupied distance from the left and right.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Score each continuous empty gap when its occupied boundary is known.",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "hints": [
+      "Interior gaps have two occupied boundaries.",
+      "Leading and trailing gaps have only one boundary.",
+      "i stores the previous occupied index."
+    ],
+    "alternatives": [
+      {
+        "name": "Two distance arrays",
+        "verdict": "Linear and straightforward, but uses O(n) extra space."
+      },
+      {
+        "name": "Run-length counting",
+        "verdict": "Equivalent O(n)/O(1) logic; this solution expresses boundaries directly with i and j."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why divide an interior distance by two?",
+      "answer": "The chosen seat must stay far from both occupied endpoints, so the midpoint maximizes the nearer distance."
+    },
+    {
+      "question": "Why are edge gaps not divided by two?",
+      "answer": "An edge gap has no occupied seat on its outer side, so its farthest edge uses the full gap."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "why": "The for-loop visits each seat once and performs constant arithmetic at occupied seats.",
+    "spaceWhy": "Only i, ans, n, j, seat, and distance are stored."
+  }
+}

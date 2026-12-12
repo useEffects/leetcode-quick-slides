@@ -8,6 +8,8 @@ import positiveRaw from "../../../content/problems/first-missing-positive.json";
 import majorityRaw from "../../../content/problems/majority-element.json";
 import majorityTwoRaw from "../../../content/problems/majority-element-ii.json";
 import rotateRaw from "../../../content/problems/rotate-array.json";
+import mountainRaw from "../../../content/problems/longest-mountain-in-array.json";
+import distanceRaw from "../../../content/problems/maximize-distance-to-closest-person.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
@@ -21,6 +23,8 @@ const index = validateContentSet(
     duplicatesRaw,
     disappearedRaw,
     duplicateRaw,
+    mountainRaw,
+    distanceRaw,
   ],
 );
 
@@ -62,10 +66,18 @@ describe("getSlideNavigation", () => {
     expect(
       getSlideNavigation(index, "find-all-numbers-disappeared").next?.href,
     ).toBe("/problems/find-duplicate-number");
+    expect(getSlideNavigation(index, "find-duplicate-number").next?.href).toBe(
+      "/problems/longest-mountain-in-array",
+    );
+    expect(getSlideNavigation(index, "longest-mountain-in-array").next?.href).toBe(
+      "/problems/maximize-distance-to-closest-person",
+    );
   });
 
   it("omits previous and next at the sequence boundaries", () => {
     expect(getSlideNavigation(index, "array-counting").previous).toBeUndefined();
-    expect(getSlideNavigation(index, "find-duplicate-number").next).toBeUndefined();
+    expect(
+      getSlideNavigation(index, "maximize-distance-to-closest-person").next,
+    ).toBeUndefined();
   });
 });
