@@ -47,6 +47,7 @@ The route is generated at `/problems/<slug>`.
 - Use `note` for the one result the learner should retain from that node.
 - Keep arrays short enough to remain readable on a laptop slide.
 - Gist arrays may use short string labels for non-numeric state such as browser pages.
+- Keep string labels concise; the shared renderer widens their cells to prevent overlap.
 - Preserve chronological state. Never merge transitions if doing so changes when a
   variable is updated.
 - Choose snapshots around the decisive invariant or common misconception. If the key
@@ -62,6 +63,8 @@ The route is generated at `/problems/<slug>`.
   transition summary, not separate states or a step-by-step sentence.
 - Interval merge gists must keep overlapping states in active `A`; output append occurs
   only at a gap and for the final `A` after iteration.
+- Interval stabbing gists must shrink active `A` to the common intersection; never use
+  Merge Intervals' union expansion when one shared point must hit the whole group.
 - Stack representative states vertically and keep every gist free of horizontal
   scrolling. Use the shared hand-drawn array and arrow primitives rather than custom
   bordered boxes.

@@ -14,6 +14,7 @@ import distanceRaw from "../../../content/problems/maximize-distance-to-closest-
 import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-game.json";
 import browserRaw from "../../../content/problems/design-browser-history.json";
 import mergeRaw from "../../../content/problems/merge-intervals.json";
+import arrowsRaw from "../../../content/problems/minimum-number-of-arrows-to-burst-balloons.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
@@ -32,6 +33,7 @@ const index = validateContentSet(
     winnerRaw,
     browserRaw,
     mergeRaw,
+    arrowsRaw,
   ],
 );
 
@@ -91,12 +93,15 @@ describe("getSlideNavigation", () => {
     expect(getSlideNavigation(index, "interval-merge").next?.href).toBe(
       "/problems/merge-intervals",
     );
+    expect(getSlideNavigation(index, "merge-intervals").next?.href).toBe(
+      "/problems/minimum-number-of-arrows-to-burst-balloons",
+    );
   });
 
   it("omits previous and next at the sequence boundaries", () => {
     expect(getSlideNavigation(index, "array-counting").previous).toBeUndefined();
     expect(
-      getSlideNavigation(index, "merge-intervals").next,
+      getSlideNavigation(index, "minimum-number-of-arrows-to-burst-balloons").next,
     ).toBeUndefined();
   });
 });

@@ -14,6 +14,7 @@ import distanceRaw from "../../../content/problems/maximize-distance-to-closest-
 import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-game.json";
 import browserRaw from "../../../content/problems/design-browser-history.json";
 import mergeRaw from "../../../content/problems/merge-intervals.json";
+import arrowsRaw from "../../../content/problems/minimum-number-of-arrows-to-burst-balloons.json";
 import { validateContentSet } from "./validate";
 
 const patterns = [patternRaw, countingPatternRaw, intervalPatternRaw];
@@ -30,6 +31,7 @@ const problems = [
   winnerRaw,
   browserRaw,
   mergeRaw,
+  arrowsRaw,
 ];
 
 describe("validateContentSet", () => {
@@ -47,6 +49,7 @@ describe("validateContentSet", () => {
     ]);
     expect(index.patternBySlug.get("interval-merge")?.problemSlugs).toEqual([
       "merge-intervals",
+      "minimum-number-of-arrows-to-burst-balloons",
     ]);
     expect(index.patterns.map((pattern) => pattern.slug)).toEqual([
       "array-counting",
@@ -79,6 +82,7 @@ describe("validateContentSet", () => {
       "design-browser-history",
       "interval-merge",
       "merge-intervals",
+      "minimum-number-of-arrows-to-burst-balloons",
     ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
@@ -87,6 +91,7 @@ describe("validateContentSet", () => {
     expect(index.problemBySlug.get("find-the-winner-of-an-array-game")?.source?.order).toBe(212);
     expect(index.problemBySlug.get("design-browser-history")?.source?.order).toBe(214);
     expect(index.problemBySlug.get("merge-intervals")?.source?.order).toBe(216);
+    expect(index.problemBySlug.get("minimum-number-of-arrows-to-burst-balloons")?.source?.order).toBe(222);
   });
 
   it("rejects duplicate problem numbers", () => {
@@ -220,5 +225,19 @@ describe("validateContentSet", () => {
       "intermediate A was never appended",
     );
     expect(mergeRaw.gist.nodes[2].transition).toContain("append final A");
+  });
+
+  it("shrinks the shared arrow intersection", () => {
+    const code = arrowsRaw.template.code;
+    expect(code).toContain("points.sort()");
+    expect(code).toContain("for B in points[1:]:");
+    expect(code).toContain(
+      "A = [max(a_start, b_start), min(a_end, b_end)]",
+    );
+    expect(code).toContain("ans += 1\n                A = B");
+    expect(arrowsRaw.gist.nodes[0].note).toContain("A = [2,6]");
+    expect(arrowsRaw.gist.nodes[1].transition).toContain(
+      "a_end < b_start",
+    );
   });
 });

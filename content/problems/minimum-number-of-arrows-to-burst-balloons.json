@@ -1,0 +1,153 @@
+{
+  "kind": "problem",
+  "slug": "minimum-number-of-arrows-to-burst-balloons",
+  "title": "Minimum Number of Arrows to Burst Balloons",
+  "number": 452,
+  "playlistOrder": 2,
+  "sequenceOrder": 16,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "order": 222,
+    "pattern": "compare two intervals each round"
+  },
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
+  "patternSlug": "interval-merge",
+  "difficulty": "Medium",
+  "status": "core",
+  "topics": ["intervals", "greedy", "intersection"],
+  "question": "What is the minimum number of x-coordinates needed to hit every balloon interval?",
+  "target": [
+    "Sort points and keep the first interval as A.",
+    "While B intersects A, shrink A to the common intersection.",
+    "One arrow can still hit every balloon represented by A.",
+    "A gap starts a new arrow group: ans += 1 and A = B."
+  ],
+  "signals": [
+    "One point may satisfy several intervals",
+    "Need the fewest stabbing points/arrows",
+    "Overlapping intervals must keep a shared coordinate",
+    "A gap forces another group"
+  ],
+  "invariant": {
+    "statement": "A is the common intersection of every balloon in the current one-arrow group.",
+    "formula": "A=[\\max(\\text{starts}),\\min(\\text{ends})]",
+    "mapping": [
+      { "label": "overlap", "value": "shrink A to intersection" },
+      { "label": "disjoint", "value": "ans += 1; A = B" },
+      { "label": "answer", "value": "number of disjoint intersection groups" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "class Solution:\n    def findMinArrowShots(self, points: list[list[int]]) -> int:\n        if not points:\n            return 0\n\n        points.sort()\n        A = points[0]\n        ans = 1\n        n = len(points)\n\n        for B in points[1:]:\n            a_start, a_end = A\n            b_start, b_end = B\n\n            if a_end >= b_start:\n                # Keep only x-coordinates shared by every balloon in this group.\n                A = [max(a_start, b_start), min(a_end, b_end)]\n\n            else:\n                # No shared x remains, so the next group needs another arrow.\n                ans += 1\n                A = B\n\n        return ans",
+    "rules": [
+      "Overlap shrinks A to the common intersection.",
+      "Increment ans only when a_end < b_start.",
+      "Reset A = B after starting a new arrow group."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Group [[1,6],[2,8],[7,12],[10,16]] by a shared arrow coordinate.",
+    "nodes": [
+      {
+        "id": "first-intersection",
+        "label": "Overlap shrinks A",
+        "description": "[1,6] and [2,8] share only [2,6].",
+        "array": ["A=[1,6]", "B=[2,8]", "[7,12]", "[10,16]"],
+        "activeIndices": [0, 1],
+        "placedIndices": [],
+        "pointers": { "A": 0, "B": 1 },
+        "variables": {},
+        "note": "[[A = [2,6]]] · ans = 1"
+      },
+      {
+        "id": "gap-new-arrow",
+        "label": "No shared point remains",
+        "transition": "A = [2,6], B = [7,12] → a_end < b_start · [[ans becomes 2]] · A = B",
+        "description": "No single x-coordinate can burst both groups.",
+        "array": ["[2,6]", "A=[7,12]", "[10,16]"],
+        "activeIndices": [1],
+        "placedIndices": [0],
+        "pointers": { "A": 1 },
+        "variables": {},
+        "note": "first arrow group finalized"
+      },
+      {
+        "id": "second-intersection",
+        "label": "Shrink the second group",
+        "transition": "[7,12] intersects [10,16] → A = [10,12]",
+        "description": "One second arrow anywhere in [10,12] bursts both balloons.",
+        "array": ["[2,6]", "A=[10,12]"],
+        "activeIndices": [1],
+        "placedIndices": [0],
+        "pointers": { "A": 1 },
+        "variables": {},
+        "note": "[[Answer = 2 arrows]]"
+      }
+    ]
+  },
+  "apply": [
+    "Sort so possible group members arrive together.",
+    "Maintain only the x-range common to the active group.",
+    "Start a new group exactly when the intersection becomes empty."
+  ],
+  "finalScan": [
+    "No final scan is needed; ans counts the current group from initialization."
+  ],
+  "pitfalls": [
+    "Expanding to a union like Merge Intervals loses the shared arrow point.",
+    "Incrementing ans during overlap overcounts arrows.",
+    "Forgetting empty input makes points[0] invalid."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Try candidate arrow coordinates and repeatedly remove every balloon they hit.",
+      "time": "O(n²)",
+      "space": "O(n)"
+    },
+    "better": {
+      "idea": "Sort by start and maintain the common intersection A for each arrow group.",
+      "time": "O(n log n)",
+      "space": "O(1) auxiliary"
+    },
+    "optimal": {
+      "idea": "Sort by end and greedily shoot at the earliest ending balloon's end.",
+      "time": "O(n log n)",
+      "space": "O(1) auxiliary"
+    },
+    "hints": [
+      "One arrow needs one x-coordinate shared by its whole group.",
+      "An overlap narrows valid arrow positions.",
+      "A gap proves a new arrow is unavoidable."
+    ],
+    "alternatives": [
+      {
+        "name": "Sort by end",
+        "verdict": "The standard shorter greedy: shoot at the earliest end and count later starts beyond it."
+      },
+      {
+        "name": "Merge union ranges",
+        "verdict": "Wrong invariant here: union expansion may include no x shared by all balloons."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "Why shrink A instead of merge the union?",
+      "answer": "One arrow needs a coordinate inside every balloon in the group, so only the common intersection remains valid."
+    },
+    {
+      "question": "Why increment only when a_end < b_start?",
+      "answer": "That strict gap means A and B share no coordinate, so no existing arrow can burst both groups."
+    }
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(1) auxiliary",
+    "why": "Sorting dominates; the loop compares each B once and updates scalar interval state.",
+    "spaceWhy": "Only A, B, unpacked endpoints, ans, and n are stored beyond the input sort."
+  }
+}

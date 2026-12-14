@@ -12,7 +12,7 @@
   },
   "summary": "Sort intervals, keep one active interval, and finalize it only when the next interval is disjoint.",
   "topics": ["intervals", "sorting", "line-sweep"],
-  "problemSlugs": ["merge-intervals"],
+  "problemSlugs": ["merge-intervals", "minimum-number-of-arrows-to-burst-balloons"],
   "question": "After sorting by start, can one active interval absorb every overlap until a true gap appears?",
   "target": [
     "Sort intervals by start.",

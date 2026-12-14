@@ -149,10 +149,15 @@ export function RoughArray({
   const svgRef = useRef<SVGSVGElement>(null);
   const id = useId();
   const compact = values.length > 5;
-  const cellSize = compact ? 26 : 34;
+  const cellHeight = compact ? 26 : 34;
+  const longestValue = Math.max(...values.map((value) => String(value).length));
+  const cellWidth =
+    longestValue > 3
+      ? Math.min(78, Math.max(cellHeight, 12 + longestValue * 7))
+      : cellHeight;
   const gap = 6;
-  const totalWidth = values.length * cellSize + (values.length - 1) * gap;
-  const totalHeight = cellSize + 16;
+  const totalWidth = values.length * cellWidth + (values.length - 1) * gap;
+  const totalHeight = cellHeight + 16;
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -169,8 +174,8 @@ export function RoughArray({
     values.forEach((_, index) => {
       const active = activeIndices.includes(index);
       const placed = placedIndices.includes(index);
-      const x = index * (cellSize + gap) + 1;
-      const rectangle = draw.rectangle(x, 1, cellSize - 2, cellSize - 2, {
+      const x = index * (cellWidth + gap) + 1;
+      const rectangle = draw.rectangle(x, 1, cellWidth - 2, cellHeight - 2, {
         seed: baseSeed + index,
         roughness: active ? 1.8 : 1.25,
         bowing: 1.2,
@@ -182,7 +187,7 @@ export function RoughArray({
       });
       svg.appendChild(rectangle);
     });
-  }, [activeIndices, cellSize, gap, id, placedIndices, values]);
+  }, [activeIndices, cellHeight, cellWidth, gap, id, placedIndices, values]);
 
   return (
     <div
@@ -201,7 +206,7 @@ export function RoughArray({
           <div
             key={index}
             className="text-center"
-            style={{ width: cellSize }}
+            style={{ width: cellWidth }}
           >
             <span
               className={cn(
@@ -209,7 +214,7 @@ export function RoughArray({
                 compact ? "text-[0.68rem]" : "text-sm",
                 activeIndices.includes(index) && "text-primary",
               )}
-              style={{ width: cellSize, height: cellSize }}
+              style={{ width: cellWidth, height: cellHeight }}
             >
               <span className="place-self-center">{value}</span>
             </span>

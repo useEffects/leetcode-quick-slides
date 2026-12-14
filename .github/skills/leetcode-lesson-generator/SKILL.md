@@ -54,6 +54,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - For interval merging, overlap must update only the active interval. Never show an
   intermediate overlap appended to output; append only on a disjoint boundary and once
   more after the loop.
+- For interval stabbing/grouping, distinguish intersection from union: one arrow needs
+  a point shared by every active interval, so overlap shrinks A with max(starts) and
+  min(ends). Increment only when the shared intersection is empty.
 - Stack snapshots vertically so the gist uses available height and never requires
   horizontal scrolling.
 - A slide must fit the viewport without document, panel, code, or diagram scrollbars.
@@ -74,6 +77,8 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - Keep static diagrams concise: input, decisive state changes, guards/skips, and result.
 - Use short string labels in array cells when the algorithm state is non-numeric (for
   example browser pages), rather than replacing meaningful state with arbitrary numbers.
+- Size string cells to their labels. Interval/page text must remain inside its own
+  hand-drawn cell without colliding with adjacent state.
 
 ## Ordering
 
