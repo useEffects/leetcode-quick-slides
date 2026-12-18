@@ -1,0 +1,149 @@
+{
+  "kind": "pattern",
+  "slug": "prefix-sum",
+  "title": "Prefix Sum",
+  "playlistOrder": 4,
+  "sequenceOrder": 17,
+  "catalogRole": "canonical",
+  "source": {
+    "repository": "tiationg-kho/leetcode-pattern-500",
+    "url": "https://github.com/tiationg-kho/leetcode-pattern-500#leetcode-pattern-500",
+    "pattern": "use standard prefix sum"
+  },
+  "summary": "Precompute reusable range totals, then replace repeated rescans with constant-time lookups or running bests.",
+  "topics": ["arrays", "prefix-sum", "sliding-window"],
+  "problemSlugs": ["maximum-sum-of-two-non-overlapping-subarrays"],
+  "question": "Can repeated range work be precomputed once, then summarized while a boundary moves?",
+  "target": [
+    "Build each fixed-size window sum in one pass.",
+    "Define exactly what each index in the derived array represents.",
+    "Replace repeated valid-prefix scans with one maintained summary.",
+    "Check every required left/right ordering."
+  ],
+  "signals": [
+    "Many range sums or fixed-size windows",
+    "Repeated scans over an expanding valid prefix",
+    "A moving boundary makes one new item eligible",
+    "Need linear rather than quadratic pair testing"
+  ],
+  "invariant": {
+    "statement": "At boundary r, the maintained prefix summary includes every and only state eligible before r.",
+    "formula": "\\text{best}[r]=\\max(\\text{best}[r-1],\\text{newly eligible at }r)",
+    "mapping": [
+      { "label": "window[i]", "value": "sum of fixed-size window starting at i" },
+      { "label": "right_start", "value": "moving right boundary" },
+      { "label": "best_left", "value": "maximum eligible left-window sum" }
+    ]
+  },
+  "template": {
+    "language": "python",
+    "code": "def fixed_windows(nums, k):\n    running = sum(nums[:k])\n    windows = [running]\n\n    for i in range(k, len(nums)):\n        incoming = nums[i]\n        outgoing = nums[i - k]\n        running += incoming - outgoing\n        windows.append(running)\n\n    return windows\n\n\ndef combine(left_windows, left_size, right_windows):\n    best_left = 0\n    ans = 0\n\n    for right_start in range(left_size, len(right_windows)):\n        left_start = right_start - left_size\n        best_left = max(best_left, left_windows[left_start])\n        ans = max(ans, best_left + right_windows[right_start])\n\n    return ans",
+    "rules": [
+      "Document whether derived windows are indexed by start or end.",
+      "Add exactly the newly eligible prefix item at each boundary.",
+      "Run symmetric orderings when either window may come first."
+    ]
+  },
+  "gist": {
+    "layout": "flow",
+    "caption": "Replace repeated pair scans with one prefix maximum updated per right boundary.",
+    "nodes": [
+      {
+        "id": "window-sums",
+        "label": "Precompute window sums",
+        "description": "Each index stores the sum of a fixed-size window starting there.",
+        "array": ["w0", "w1", "w2", "w3", "w4"],
+        "activeIndices": [0, 1, 2, 3, 4],
+        "placedIndices": [],
+        "pointers": { "i": 0 },
+        "variables": {},
+        "note": "one incoming + one outgoing per step"
+      },
+      {
+        "id": "quadratic-scan",
+        "label": "Brute rescans the prefix",
+        "transition": "for every right_start → test every valid left_start · [[O(n²) pairs]]",
+        "description": "The same left windows are compared again for later right windows.",
+        "array": ["L0", "L1", "L2", "R3", "R4"],
+        "activeIndices": [0, 1, 2, 3],
+        "placedIndices": [],
+        "pointers": { "right_start": 3 },
+        "variables": {},
+        "note": "valid left windows end before right_start"
+      },
+      {
+        "id": "prefix-best",
+        "label": "Keep one prefix best",
+        "transition": "move right_start once → add one newly eligible left window → update best_left",
+        "description": "All older eligible left windows are already summarized by best_left.",
+        "array": ["eligible", "eligible", "new", "right", "next"],
+        "activeIndices": [2, 3],
+        "placedIndices": [0, 1],
+        "pointers": { "left_start": 2, "right_start": 3 },
+        "variables": {},
+        "note": "[[one update + one candidate per right_start]]"
+      }
+    ]
+  },
+  "apply": [
+    "Precompute fixed-window values in O(n).",
+    "Move the right boundary left-to-right.",
+    "Update the eligible-prefix summary before computing the candidate."
+  ],
+  "finalScan": [
+    "The maximum candidate accumulated during the scan is the answer."
+  ],
+  "pitfalls": [
+    "Mixing window start indices with window end indices.",
+    "Adding a left window before it is fully non-overlapping.",
+    "Checking only one left/right ordering."
+  ],
+  "approaches": {
+    "bruteForce": {
+      "idea": "Test every valid pair of derived windows.",
+      "time": "O(n²)",
+      "space": "O(n)"
+    },
+    "better": {
+      "idea": "Precompute windows and maintain the best eligible prefix.",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "optimal": {
+      "idea": "Fuse window generation and prefix summaries when the problem permits.",
+      "time": "O(n)",
+      "space": "O(n) or O(1)"
+    },
+    "hints": [
+      "Ask what changes when the right boundary advances by one.",
+      "Only one new left state becomes eligible.",
+      "The old eligible set needs only its best value."
+    ],
+    "alternatives": [
+      {
+        "name": "Full prefix-sum array",
+        "verdict": "Provides arbitrary O(1) range sums, but fixed windows can be built with a smaller sliding helper."
+      },
+      {
+        "name": "Nested loops",
+        "verdict": "Correct and useful for deriving the non-overlap condition, but repeats the same prefix maximum work."
+      }
+    ]
+  },
+  "interviewQuestions": [
+    {
+      "question": "What removes the nested loop?",
+      "answer": "The inner loop only asks for the maximum eligible left value, so maintain that maximum incrementally."
+    },
+    {
+      "question": "Why is only one item newly eligible?",
+      "answer": "Advancing right_start by one shifts the non-overlap boundary by one start position."
+    }
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)",
+    "why": "Window construction and each directional boundary scan are linear.",
+    "spaceWhy": "The derived window-sum arrays store one value per valid start."
+  }
+}

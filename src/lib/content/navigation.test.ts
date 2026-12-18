@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
 import cyclicPatternRaw from "../../../content/patterns/cyclic-sort.json";
 import intervalPatternRaw from "../../../content/patterns/interval-merge.json";
+import prefixPatternRaw from "../../../content/patterns/prefix-sum.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicatesRaw from "../../../content/problems/find-all-duplicates.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
@@ -15,11 +16,12 @@ import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-gam
 import browserRaw from "../../../content/problems/design-browser-history.json";
 import mergeRaw from "../../../content/problems/merge-intervals.json";
 import arrowsRaw from "../../../content/problems/minimum-number-of-arrows-to-burst-balloons.json";
+import twoWindowsRaw from "../../../content/problems/maximum-sum-of-two-non-overlapping-subarrays.json";
 import { getSlideNavigation } from "./navigation";
 import { validateContentSet } from "./validate";
 
 const index = validateContentSet(
-  [countingPatternRaw, cyclicPatternRaw, intervalPatternRaw],
+  [countingPatternRaw, cyclicPatternRaw, intervalPatternRaw, prefixPatternRaw],
   [
     majorityRaw,
     majorityTwoRaw,
@@ -34,6 +36,7 @@ const index = validateContentSet(
     browserRaw,
     mergeRaw,
     arrowsRaw,
+    twoWindowsRaw,
   ],
 );
 
@@ -96,12 +99,19 @@ describe("getSlideNavigation", () => {
     expect(getSlideNavigation(index, "merge-intervals").next?.href).toBe(
       "/problems/minimum-number-of-arrows-to-burst-balloons",
     );
+    expect(
+      getSlideNavigation(index, "minimum-number-of-arrows-to-burst-balloons").next
+        ?.href,
+    ).toBe("/patterns/prefix-sum");
+    expect(getSlideNavigation(index, "prefix-sum").next?.href).toBe(
+      "/problems/maximum-sum-of-two-non-overlapping-subarrays",
+    );
   });
 
   it("omits previous and next at the sequence boundaries", () => {
     expect(getSlideNavigation(index, "array-counting").previous).toBeUndefined();
     expect(
-      getSlideNavigation(index, "minimum-number-of-arrows-to-burst-balloons").next,
+      getSlideNavigation(index, "maximum-sum-of-two-non-overlapping-subarrays").next,
     ).toBeUndefined();
   });
 });

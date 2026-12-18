@@ -57,6 +57,9 @@ templates. Run `npm run validate:content` before considering the lesson complete
 - For interval stabbing/grouping, distinguish intersection from union: one arrow needs
   a point shared by every active interval, so overlap shrinks A with max(starts) and
   min(ends). Increment only when the shared intersection is empty.
+- For an O(n²) to O(n) optimization lesson, visualize the repeated inner-loop question,
+  identify the single maintained summary that answers it, and show exactly which one new
+  state becomes eligible as the outer boundary advances.
 - Stack snapshots vertically so the gist uses available height and never requires
   horizontal scrolling.
 - A slide must fit the viewport without document, panel, code, or diagram scrollbars.

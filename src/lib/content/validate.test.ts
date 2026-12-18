@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import patternRaw from "../../../content/patterns/cyclic-sort.json";
 import countingPatternRaw from "../../../content/patterns/array-counting.json";
 import intervalPatternRaw from "../../../content/patterns/interval-merge.json";
+import prefixPatternRaw from "../../../content/patterns/prefix-sum.json";
 import disappearedRaw from "../../../content/problems/find-all-numbers-disappeared.json";
 import duplicateRaw from "../../../content/problems/find-duplicate-number.json";
 import positiveRaw from "../../../content/problems/first-missing-positive.json";
@@ -15,9 +16,10 @@ import winnerRaw from "../../../content/problems/find-the-winner-of-an-array-gam
 import browserRaw from "../../../content/problems/design-browser-history.json";
 import mergeRaw from "../../../content/problems/merge-intervals.json";
 import arrowsRaw from "../../../content/problems/minimum-number-of-arrows-to-burst-balloons.json";
+import twoWindowsRaw from "../../../content/problems/maximum-sum-of-two-non-overlapping-subarrays.json";
 import { validateContentSet } from "./validate";
 
-const patterns = [patternRaw, countingPatternRaw, intervalPatternRaw];
+const patterns = [patternRaw, countingPatternRaw, intervalPatternRaw, prefixPatternRaw];
 const problems = [
   disappearedRaw,
   duplicateRaw,
@@ -32,6 +34,7 @@ const problems = [
   browserRaw,
   mergeRaw,
   arrowsRaw,
+  twoWindowsRaw,
 ];
 
 describe("validateContentSet", () => {
@@ -51,10 +54,14 @@ describe("validateContentSet", () => {
       "merge-intervals",
       "minimum-number-of-arrows-to-burst-balloons",
     ]);
+    expect(index.patternBySlug.get("prefix-sum")?.problemSlugs).toEqual([
+      "maximum-sum-of-two-non-overlapping-subarrays",
+    ]);
     expect(index.patterns.map((pattern) => pattern.slug)).toEqual([
       "array-counting",
       "cyclic-sort",
       "interval-merge",
+      "prefix-sum",
     ]);
     expect(
       index.problems
@@ -83,6 +90,8 @@ describe("validateContentSet", () => {
       "interval-merge",
       "merge-intervals",
       "minimum-number-of-arrows-to-burst-balloons",
+      "prefix-sum",
+      "maximum-sum-of-two-non-overlapping-subarrays",
     ]);
     expect(index.problemBySlug.get("first-missing-positive")?.difficulty).toBe("Hard");
     expect(index.problemBySlug.get("majority-element-ii")?.difficulty).toBe("Medium");
@@ -92,6 +101,7 @@ describe("validateContentSet", () => {
     expect(index.problemBySlug.get("design-browser-history")?.source?.order).toBe(214);
     expect(index.problemBySlug.get("merge-intervals")?.source?.order).toBe(216);
     expect(index.problemBySlug.get("minimum-number-of-arrows-to-burst-balloons")?.source?.order).toBe(222);
+    expect(index.problemBySlug.get("maximum-sum-of-two-non-overlapping-subarrays")?.source?.order).toBe(235);
   });
 
   it("rejects duplicate problem numbers", () => {
@@ -239,5 +249,21 @@ describe("validateContentSet", () => {
     expect(arrowsRaw.gist.nodes[1].transition).toContain(
       "a_end < b_start",
     );
+  });
+
+  it("replaces quadratic pair scans with a prefix best", () => {
+    const code = twoWindowsRaw.template.code;
+    expect(code).toContain("def get_prefix(k):");
+    expect(code).toContain("incoming = nums[i]");
+    expect(code).toContain("outgoing = nums[i - k]");
+    expect(code).toContain("for right_start in range(left_size, len(right_windows))");
+    expect(code).toContain("left_start = right_start - left_size");
+    expect(code).toContain("best_left = max(best_left, left_windows[left_start])");
+    expect(code).toContain("get_best(first, firstLen, second)");
+    expect(code).toContain("get_best(second, secondLen, first)");
+    expect(twoWindowsRaw.gist.nodes[1].transition).toContain(
+      "becomes eligible",
+    );
+    expect(twoWindowsRaw.gist.nodes[2].note).toContain("Answer = 20");
   });
 });

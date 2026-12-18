@@ -65,6 +65,8 @@ The route is generated at `/problems/<slug>`.
   only at a gap and for the final `A` after iteration.
 - Interval stabbing gists must shrink active `A` to the common intersection; never use
   Merge Intervals' union expansion when one shared point must hit the whole group.
+- Optimization slides should show the repeated O(n²) work, the maintained summary that
+  replaces it, and the exact boundary item newly eligible at each step.
 - Stack representative states vertically and keep every gist free of horizontal
   scrolling. Use the shared hand-drawn array and arrow primitives rather than custom
   bordered boxes.
